@@ -85,6 +85,8 @@ const response = await fetch("https://api.coinbase.com/v2/user", {
 const user = await response.json();
 ```
 
+> `username` from `getUser()` is `null` for users who have not set one.
+
 ### Revoke tokens
 
 Revoke tokens with `revokeToken()`. This can throw the same errors as `validateAuthorizationCode()`.

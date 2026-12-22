@@ -113,6 +113,7 @@ export class Atlassian {
 		return {
 			id: profileId(profile.account_id),
 			name: profileString(profile.name) ?? profileString(profile.nickname),
+			username: null,
 			email: profileString(profile.email),
 			image: profileString(profile.picture),
 			raw: profile,

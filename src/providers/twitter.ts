@@ -121,6 +121,7 @@ export class Twitter {
 		return {
 			id: profileId(user.id),
 			name: profileString(user.name) ?? profileString(user.username),
+			username: profileString(user.username),
 			email: null,
 			image: profileString(user.profile_image_url),
 			raw: user,

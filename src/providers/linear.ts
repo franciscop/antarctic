@@ -100,6 +100,7 @@ export class Linear {
 		return {
 			id: profileId(viewer.id),
 			name: profileString(viewer.name),
+			username: profileString(viewer.displayName),
 			email: profileString(viewer.email),
 			image: profileString(viewer.avatarUrl),
 			raw: viewer,
@@ -117,7 +118,7 @@ async function fetchViewer(accessToken: string): Promise<Record<string, unknown>
 				Authorization: `Bearer ${accessToken}`,
 				"Content-Type": "application/json"
 			},
-			body: JSON.stringify({ query: "{ viewer { id name email avatarUrl } }" })
+			body: JSON.stringify({ query: "{ viewer { id name displayName email avatarUrl } }" })
 		});
 	} catch {
 		throw new OAuthProviderError("Failed to fetch user profile");

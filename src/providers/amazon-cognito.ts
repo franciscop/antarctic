@@ -138,6 +138,7 @@ export class AmazonCognito {
 				profileString(claims.name) ??
 				profileString(claims["cognito:username"]) ??
 				profileString(claims.username),
+			username: profileString(claims["cognito:username"]) ?? profileString(claims.username),
 			email: profileString(claims.email),
 			image: profileString(claims.picture),
 			raw: claims,

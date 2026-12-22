@@ -98,6 +98,7 @@ export class Dropbox {
 		return {
 			id: profileId(profile.account_id),
 			name,
+			username: null,
 			email: profileString(profile.email),
 			image: profileString(profile.profile_photo_url),
 			raw: profile,

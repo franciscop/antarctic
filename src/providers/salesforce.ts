@@ -135,6 +135,7 @@ export class Salesforce {
 		return {
 			id: profileId(claims.sub),
 			name: profileString(claims.name) ?? profileString(claims.preferred_username),
+			username: profileString(claims.preferred_username),
 			email: profileString(claims.email),
 			image: profileString(claims.picture),
 			raw: claims,

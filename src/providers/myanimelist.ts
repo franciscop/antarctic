@@ -100,6 +100,7 @@ export class MyAnimeList {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.name),
+			username: profileString(profile.name),
 			email: null,
 			image: profileString(profile.picture),
 			raw: profile,

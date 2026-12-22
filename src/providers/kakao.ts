@@ -125,6 +125,7 @@ export class Kakao {
 		return {
 			id: profileId(profile.id),
 			name,
+			username: null,
 			email,
 			image,
 			raw: profile,

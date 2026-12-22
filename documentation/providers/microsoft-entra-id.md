@@ -113,3 +113,5 @@ Make sure to add the `profile` scope to get the user profile and the `email` sco
 const scopes = ["openid", "profile", "email"];
 const url = await entraId.createAuthorizationURL(state, codeVerifier, scopes);
 ```
+
+> `username` from `getUser()` is the `preferred_username` claim, which is usually an email address.

@@ -140,7 +140,13 @@ export class TikTok {
 		}
 		const tokens = await this.validateAuthorizationCode(code, stored.codeVerifier);
 		const url = new URL(userEndpoint);
-		url.searchParams.set("fields", "open_id,display_name,avatar_url");
+		const fields = ["open_id", "display_name", "avatar_url"];
+		// TikTok separates granted scopes with commas, so tokens.scopes() cannot split them.
+		const granted = profileString((tokens.data as Record<string, unknown>).scope) ?? "";
+		if (granted.split(/[\s,]+/).includes("user.info.profile")) {
+			fields.push("username");
+		}
+		url.searchParams.set("fields", fields.join(","));
 		const profile = await fetchUserProfile(url, tokens.accessToken());
 		let user: Record<string, unknown> = {};
 		if (typeof profile.data === "object" && profile.data !== null) {
@@ -153,6 +159,7 @@ export class TikTok {
 		return {
 			id: profileId(user.open_id),
 			name: profileString(user.display_name),
+			username: profileString(user.username),
 			email: null,
 			image: profileString(user.avatar_url),
 			raw: user,

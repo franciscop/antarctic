@@ -109,7 +109,7 @@ export class Patreon {
 		resolveOAuthState(state, saved);
 		const tokens = await this.validateAuthorizationCode(code);
 		const url = new URL(identityEndpoint);
-		url.searchParams.set("fields[user]", "email,full_name,image_url");
+		url.searchParams.set("fields[user]", "email,full_name,image_url,vanity");
 		const response = await fetchUserProfile(url, tokens.accessToken());
 		const data = response.data;
 		if (typeof data !== "object" || data === null) {
@@ -122,6 +122,7 @@ export class Patreon {
 		return {
 			id: profileId(user.id),
 			name: profileString(attributes.full_name),
+			username: profileString(attributes.vanity),
 			email: profileString(attributes.email),
 			image: profileString(attributes.image_url),
 			raw: user,

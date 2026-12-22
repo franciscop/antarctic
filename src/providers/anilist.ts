@@ -86,6 +86,7 @@ export class AniList {
 		return {
 			id: profileId(viewer.id),
 			name: profileString(viewer.name),
+			username: profileString(viewer.name),
 			email: null,
 			image,
 			raw: viewer,

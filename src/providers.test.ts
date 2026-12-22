@@ -109,6 +109,8 @@ vitest.test("Google.getUser() uses PKCE and the ID token", async () => {
 		vitest.expect(user).toStrictEqual({
 			id: "12345",
 			name: "Ada Lovelace",
+			// Google has no handle.
+			username: null,
 			email: "ada@example.com",
 			image: "https://example.com/ada.jpg",
 			// For OIDC providers raw is the decoded ID token claims.
@@ -144,6 +146,7 @@ vitest.test("every provider's getUser() returns raw and the tokens", async () =>
 		withGetUser.push(file);
 		const open = source.indexOf("return {", start);
 		const block = source.slice(open, source.indexOf("\n\t\t};", open));
+		vitest.expect(block, `${file} is missing username`).toMatch(/\busername[:,]/);
 		vitest.expect(block, `${file} is missing raw`).toMatch(/\braw:/);
 		vitest
 			.expect(block, `${file} is missing the tokens`)
@@ -156,4 +159,105 @@ vitest.test("every provider's getUser() returns raw and the tokens", async () =>
 			.toContain("return { url, state, payload };");
 	}
 	vitest.expect(withGetUser.length).toBe(63);
+});
+
+const app = { clientId: "id", clientSecret: "secret", redirectURI: "https://example.com/callback" };
+
+// `requested` is the part of the profile request that asks for the handle.
+vitest.test.each([
+	{
+		name: "Discord",
+		provider: () => new arctic.Discord(app),
+		profile: { id: "1", global_name: "Nelly", username: "nelly" },
+		username: "nelly"
+	},
+	{
+		name: "Bungie",
+		provider: () => new arctic.Bungie({ ...app, apiKey: "key" }),
+		profile: {
+			Response: {
+				membershipId: "1",
+				cachedBungieGlobalDisplayName: "Guardian",
+				cachedBungieGlobalDisplayNameCode: 123
+			}
+		},
+		username: "Guardian#0123"
+	},
+	{
+		name: "Bungie without a Bungie Name",
+		provider: () => new arctic.Bungie({ ...app, apiKey: "key" }),
+		profile: { Response: { membershipId: "1", displayName: "Guardian" } },
+		username: null
+	},
+	{
+		name: "Linear",
+		provider: () => new arctic.Linear(app),
+		profile: { data: { viewer: { id: "1", name: "Ada Lovelace", displayName: "ada" } } },
+		username: "ada",
+		requested: "displayName"
+	},
+	{
+		name: "Patreon",
+		provider: () => new arctic.Patreon(app),
+		profile: { data: { id: "1", attributes: { full_name: "Ada Lovelace", vanity: "ada" } } },
+		username: "ada",
+		requested: "vanity"
+	},
+	{
+		name: "start.gg",
+		provider: () => new arctic.StartGG(app),
+		profile: { data: { currentUser: { id: 1, name: "Ada", player: { gamerTag: "ada" } } } },
+		username: "ada",
+		requested: "player { gamerTag }"
+	},
+	{
+		name: "VK",
+		provider: () => new arctic.VK(app),
+		profile: { response: [{ id: 1, first_name: "Ada", domain: "ada" }] },
+		username: "ada",
+		requested: "domain"
+	},
+	{
+		name: "TikTok with user.info.profile",
+		provider: () => new arctic.TikTok(app),
+		scope: "user.info.basic,user.info.profile",
+		profile: { data: { user: { open_id: "1", display_name: "Ada", username: "ada" } } },
+		username: "ada",
+		requested: "username"
+	},
+	{
+		name: "TikTok without user.info.profile",
+		provider: () => new arctic.TikTok(app),
+		scope: "user.info.basic",
+		profile: { data: { user: { open_id: "1", display_name: "Ada" } } },
+		username: null,
+		notRequested: "username"
+	}
+])("$name username", async ({ provider, scope, profile, username, requested, notRequested }) => {
+	const client = provider();
+	const { state, payload } = await client.getAuthorizationURL();
+	const requests: string[] = [];
+	const fetchSpy = vitest
+		.spyOn(globalThis, "fetch")
+		.mockImplementation(async (input: Request | string | URL, init?: RequestInit) => {
+			const request = new Request(input, init);
+			requests.push(decodeURIComponent(request.url) + (await request.text()));
+			if (requests.length === 1) {
+				return Response.json({ access_token: "token", token_type: "bearer", scope });
+			}
+			return Response.json(profile);
+		});
+	try {
+		const user = await client.getUser({ code: "abc", state }, { state, payload });
+		vitest.expect(user.username).toBe(username);
+		vitest.expect(requests.length).toBe(2);
+		if (requested !== undefined) {
+			vitest.expect(requests[1]).toContain(requested);
+		}
+		if (notRequested !== undefined) {
+			vitest.expect(requests[1]).not.toContain(notRequested);
+		}
+	} finally {
+		fetchSpy.mockRestore();
+	}
 });

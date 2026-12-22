@@ -105,6 +105,7 @@ export class Lichess {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.username),
+			username: profileString(profile.username),
 			email,
 			image: null,
 			raw: profile,

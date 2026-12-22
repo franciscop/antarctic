@@ -121,6 +121,7 @@ export class Box {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.name),
+			username: null,
 			email: profileString(profile.login),
 			image: profileString(profile.avatar_url),
 			raw: profile,

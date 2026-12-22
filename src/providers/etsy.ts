@@ -113,6 +113,7 @@ export class Etsy {
 		return {
 			id: userId,
 			name,
+			username: null,
 			email: profileString(profile.primary_email),
 			image: profileString(profile.image_url_75x75),
 			raw: profile,

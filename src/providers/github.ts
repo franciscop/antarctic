@@ -125,6 +125,7 @@ export class GitHub {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.name) ?? profileString(profile.login),
+			username: profileString(profile.login),
 			email,
 			image: profileString(profile.avatar_url),
 			raw: profile,

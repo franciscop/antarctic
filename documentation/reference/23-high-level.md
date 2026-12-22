@@ -21,6 +21,7 @@ The normalized profile returned by `getUser()`.
 interface OAuthUser {
 	id: string;
 	name?: string | null;
+	username?: string | null;
 	email?: string | null;
 	image?: string | null;
 	raw?: Record<string, unknown>;
@@ -31,6 +32,8 @@ interface OAuthUser {
 ```
 
 Fields the provider does not expose are `null`.
+
+`username` is the provider's handle, such as a GitHub `login`, while `name` is the display name. Users can change their handle, so identify accounts by `id`.
 
 `raw` is the provider's own payload, so you can read fields the normalized shape does not model. It is the profile response for providers with a user endpoint, and the decoded ID token claims for OIDC providers.
 

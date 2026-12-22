@@ -115,6 +115,7 @@ export class Strava {
 		return {
 			id: profileId(profile.id),
 			name: name !== "" ? name : null,
+			username: profileString(profile.username),
 			email: null,
 			image: profileString(profile.profile),
 			raw: profile,

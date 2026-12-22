@@ -82,6 +82,10 @@ try {
 }
 ```
 
+### Get user profile
+
+> `username` from `getUser()` is `null` unless you add the `user.info.profile` scope, which is not requested by default.
+
 ### Revoke tokens
 
 Pass a token to `revokeToken()` to revoke a token. This can throw the same errors as `validateAuthorizationCode()`.

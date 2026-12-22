@@ -107,6 +107,7 @@ export class Withings {
 		return {
 			id: profileId(data.userid),
 			name: null,
+			username: null,
 			email: null,
 			image: null,
 			raw: data,

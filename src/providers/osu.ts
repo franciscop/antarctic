@@ -112,6 +112,7 @@ export class Osu {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.username),
+			username: profileString(profile.username),
 			email: null,
 			image: profileString(profile.avatar_url),
 			raw: profile,

@@ -101,6 +101,7 @@ export class Yandex {
 				profileString(profile.real_name) ??
 				profileString(profile.display_name) ??
 				profileString(profile.login),
+			username: profileString(profile.login),
 			email: profileString(profile.default_email),
 			image,
 			raw: profile,

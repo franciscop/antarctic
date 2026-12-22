@@ -98,6 +98,7 @@ export class Yahoo {
 		return {
 			id: profileId(claims.sub),
 			name: profileString(claims.name) ?? (fullName !== "" ? fullName : null),
+			username: null,
 			email: profileString(claims.email),
 			image: profileString(claims.picture),
 			raw: claims,

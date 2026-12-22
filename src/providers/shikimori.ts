@@ -110,6 +110,7 @@ export class Shikimori {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.nickname),
+			username: profileString(profile.nickname),
 			email: null,
 			image: image ?? profileString(profile.avatar),
 			raw: profile,

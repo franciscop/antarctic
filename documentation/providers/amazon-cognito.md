@@ -112,6 +112,8 @@ const scopes = ["openid", "profile", "email"];
 const url = await cognito.createAuthorizationURL(state, codeVerifier, scopes);
 ```
 
+> `username` from `getUser()` is the Cognito username. It is a generated UUID when users sign up with their email or phone number.
+
 ### Revoke refresh tokens
 
 Pass a refresh token to `revokeToken()` to revoke all tokens associated with the authorization. This can throw the same errors as `validateAuthorizationCode()`.

@@ -89,3 +89,5 @@ const response = await fetch("https://www.patreon.com/api/oauth2/v2/identity", {
 });
 const user = await response.json();
 ```
+
+> `username` from `getUser()` is the name in the user's creator page URL. It is usually `null` for users who are not creators.

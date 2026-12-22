@@ -88,3 +88,5 @@ const response = await fetch("https://api.start.gg/gql/alpha", {
 });
 const result = await response.json();
 ```
+
+> `username` from `getUser()` is the player's gamer tag, which is not unique.

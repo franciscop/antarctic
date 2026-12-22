@@ -104,6 +104,7 @@ export class FortyTwo {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.displayname) ?? profileString(profile.login),
+			username: profileString(profile.login),
 			email: profileString(profile.email),
 			image,
 			raw: profile,

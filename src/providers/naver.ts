@@ -113,6 +113,7 @@ export class Naver {
 		return {
 			id: profileId(user.id),
 			name: profileString(user.name) ?? profileString(user.nickname),
+			username: null,
 			email: profileString(user.email),
 			image: profileString(user.profile_image),
 			raw: user,

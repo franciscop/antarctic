@@ -133,6 +133,7 @@ vitest.test("GitHub.getUser()", async () => {
 		vitest.expect(user).toStrictEqual({
 			id: "1",
 			name: "The Octocat",
+			username: "octocat",
 			email: "octocat@github.com",
 			image: "https://avatars.githubusercontent.com/u/1",
 			// The untouched /user response, so provider-specific fields survive.

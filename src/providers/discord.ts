@@ -121,6 +121,7 @@ export class Discord {
 		return {
 			id,
 			name: profileString(profile.global_name) ?? profileString(profile.username),
+			username: profileString(profile.username),
 			email: profileString(profile.email),
 			image: avatar === null ? null : `https://cdn.discordapp.com/avatars/${id}/${avatar}.png`,
 			raw: profile,

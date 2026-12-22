@@ -159,6 +159,7 @@ export class Okta {
 		return {
 			id: profileId(claims.sub),
 			name: profileString(claims.name),
+			username: profileString(claims.preferred_username),
 			email: profileString(claims.email),
 			image: profileString(claims.picture),
 			raw: claims,

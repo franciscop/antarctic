@@ -60,11 +60,11 @@ Takes the callback query (a full URL, a query string, a `URLSearchParams`, or a 
 
 ```ts
 {
-	(id, name, email, image, raw, accessToken, refreshToken, scopes);
+	(id, name, username, email, image, raw, accessToken, refreshToken, scopes);
 }
 ```
 
-`name`, `email`, and `image` are `null` when the provider does not expose them. `raw` is the provider's own profile, for the fields this shape does not cover. `scopes` are the ones the provider actually granted, or `null` if it does not say.
+`name`, `username`, `email`, and `image` are `null` when the provider does not expose them. `username` is the provider's handle, such as a GitHub `login`. Users can change it, so identify accounts by `id`. `raw` is the provider's own profile, for the fields this shape does not cover. `scopes` are the ones the provider actually granted, or `null` if it does not say.
 
 Delete the saved state once you read it, so it cannot be used twice.
 
@@ -162,7 +162,7 @@ return Response.redirect(url);
 
 // Callback route
 const user = await google.getUser(request.url, JSON.parse(getCookie("oauth")));
-// { id, name, email, image, raw, accessToken, refreshToken, scopes }
+// { id, name, username, email, image, raw, accessToken, refreshToken, scopes }
 ```
 
 |                               | Arctic                | Antarctic                         |

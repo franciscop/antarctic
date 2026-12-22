@@ -123,6 +123,7 @@ export class Twitch {
 		return {
 			id: profileId(user.id),
 			name: profileString(user.display_name) ?? profileString(user.login),
+			username: profileString(user.login),
 			email: profileString(user.email),
 			image: profileString(user.profile_image_url),
 			raw: user,

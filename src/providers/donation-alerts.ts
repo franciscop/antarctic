@@ -117,6 +117,7 @@ export class DonationAlerts {
 		return {
 			id: profileId(user.id),
 			name: profileString(user.name) ?? profileString(user.code),
+			username: profileString(user.code),
 			email: profileString(user.email),
 			image: profileString(user.avatar),
 			raw: user,

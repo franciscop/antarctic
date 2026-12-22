@@ -5,6 +5,8 @@ import type { OAuth2Tokens } from "./oauth2.js";
 export interface OAuthUser {
 	id: string;
 	name?: string | null;
+	// The provider's handle, as distinct from the display name.
+	username?: string | null;
 	email?: string | null;
 	image?: string | null;
 	// The provider's own profile payload, untouched.

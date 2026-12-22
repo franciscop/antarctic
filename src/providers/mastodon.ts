@@ -128,6 +128,7 @@ export class Mastodon {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.display_name) ?? profileString(profile.username),
+			username: profileString(profile.username),
 			email: null,
 			image: profileString(profile.avatar),
 			raw: profile,

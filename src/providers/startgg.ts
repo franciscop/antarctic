@@ -30,7 +30,7 @@ const graphqlEndpoint = "https://api.start.gg/gql/alpha";
 const envPrefix = "START_GG";
 const defaultScopes = ["user.identity", "user.email"];
 
-const currentUserQuery = "{ currentUser { id name email images { url } } }";
+const currentUserQuery = "{ currentUser { id name email images { url } player { gamerTag } } }";
 
 async function fetchCurrentUser(accessToken: string): Promise<Record<string, unknown>> {
 	const request = new Request(graphqlEndpoint, {
@@ -175,9 +175,14 @@ export class StartGG {
 			const first = profile.images[0] as Record<string, unknown>;
 			image = profileString(first.url);
 		}
+		let username: string | null = null;
+		if (typeof profile.player === "object" && profile.player !== null) {
+			username = profileString((profile.player as Record<string, unknown>).gamerTag);
+		}
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.name),
+			username,
 			email: profileString(profile.email),
 			image,
 			raw: profile,

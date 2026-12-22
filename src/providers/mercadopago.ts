@@ -130,6 +130,7 @@ export class MercadoPago {
 		return {
 			id: profileId(profile.id),
 			name: fullName !== "" ? fullName : profileString(profile.nickname),
+			username: profileString(profile.nickname),
 			email: profileString(profile.email),
 			image,
 			raw: profile,

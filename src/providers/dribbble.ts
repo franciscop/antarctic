@@ -101,6 +101,7 @@ export class Dribbble {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.name) ?? profileString(profile.login),
+			username: profileString(profile.login),
 			// The v2 user endpoint does not expose an email address.
 			email: null,
 			image: profileString(profile.avatar_url),

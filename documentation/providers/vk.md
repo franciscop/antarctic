@@ -63,3 +63,5 @@ const response = await fetch("https://api.vk.com/method/users.get", {
 });
 const user = await response.json();
 ```
+
+> `username` from `getUser()` is the short name in the profile URL. It is `id` followed by the user ID for users who have not chosen one.

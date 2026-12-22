@@ -143,6 +143,7 @@ export class Polar {
 		return {
 			id: profileId(claims.sub),
 			name: profileString(claims.name),
+			username: null,
 			email: profileString(claims.email),
 			// Polar's userinfo response has no avatar field.
 			image: null,

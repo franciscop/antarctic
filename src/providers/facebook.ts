@@ -109,6 +109,7 @@ export class Facebook {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.name),
+			username: null,
 			email: profileString(profile.email),
 			image,
 			raw: profile,

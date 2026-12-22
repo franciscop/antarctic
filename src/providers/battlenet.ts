@@ -98,6 +98,7 @@ export class BattleNet {
 		return {
 			id: profileId(profile.sub),
 			name: profileString(profile.battletag),
+			username: profileString(profile.battletag),
 			email: null,
 			image: null,
 			raw: profile,

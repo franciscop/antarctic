@@ -120,6 +120,7 @@ export class Zoom {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.display_name) ?? (fullName !== "" ? fullName : null),
+			username: null,
 			email: profileString(profile.email),
 			image: profileString(profile.pic_url),
 			raw: profile,

@@ -89,3 +89,5 @@ const response = await fetch("https://www.strava.com/api/v3/athlete", {
 });
 const user = await response.json();
 ```
+
+> `username` from `getUser()` is `null` for athletes who have not set one.

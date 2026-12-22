@@ -128,6 +128,7 @@ export class Gitea {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.full_name) ?? profileString(profile.login),
+			username: profileString(profile.login),
 			email: profileString(profile.email),
 			image: profileString(profile.avatar_url),
 			raw: profile,

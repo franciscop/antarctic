@@ -120,6 +120,7 @@ export class Tiltify {
 		return {
 			id: profileId(user.id),
 			name: profileString(user.username),
+			username: profileString(user.username),
 			email: null,
 			image,
 			raw: user,

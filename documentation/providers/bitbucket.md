@@ -83,3 +83,5 @@ const response = await fetch("https://api.bitbucket.org/2.0/user", {
 });
 const user = await response.json();
 ```
+
+> `username` from `getUser()` is `null` when Bitbucket leaves it out of the profile.

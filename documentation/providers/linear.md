@@ -65,3 +65,5 @@ const response = await fetch("https://api.linear.app/graphql", {
 });
 const user = await response.json();
 ```
+
+> `username` from `getUser()` is the Linear display name, which is only unique within the workspace.

@@ -123,6 +123,7 @@ export class Google {
 		return {
 			id: profileId(claims.sub),
 			name: profileString(claims.name),
+			username: null,
 			email: profileString(claims.email),
 			image: profileString(claims.picture),
 			raw: claims,

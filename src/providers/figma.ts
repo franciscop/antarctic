@@ -90,6 +90,7 @@ export class Figma {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.handle),
+			username: null,
 			email: profileString(profile.email),
 			image: profileString(profile.img_url),
 			raw: profile,

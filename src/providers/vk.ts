@@ -99,7 +99,7 @@ export class VK {
 		const tokens = await this.validateAuthorizationCode(code);
 		const url = new URL(userEndpoint);
 		url.searchParams.set("v", "5.199");
-		url.searchParams.set("fields", "photo_200");
+		url.searchParams.set("fields", "photo_200,domain");
 		const profile = await fetchUserProfile(url, tokens.accessToken());
 		const entries = profile.response;
 		if (!Array.isArray(entries) || typeof entries[0] !== "object" || entries[0] === null) {
@@ -114,6 +114,7 @@ export class VK {
 		return {
 			id: profileId(user.id),
 			name: nameParts.length > 0 ? nameParts.join(" ") : null,
+			username: profileString(user.domain),
 			email,
 			image: profileString(user.photo_200),
 			raw: user,

@@ -104,3 +104,5 @@ const response = await fetch("https://www.bungie.net/Platform/User/GetCurrentBun
 });
 const user = await response.json();
 ```
+
+> `username` from `getUser()` is the full Bungie Name, such as `Guardian#0123`. It is `null` for accounts without one.

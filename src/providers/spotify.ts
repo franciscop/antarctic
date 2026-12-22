@@ -119,6 +119,7 @@ export class Spotify {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.display_name),
+			username: null,
 			email: profileString(profile.email),
 			image,
 			raw: profile,

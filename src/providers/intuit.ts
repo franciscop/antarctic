@@ -101,6 +101,7 @@ export class Intuit {
 		return {
 			id: profileId(claims.sub),
 			name,
+			username: null,
 			email: profileString(claims.email),
 			image: null,
 			raw: claims,

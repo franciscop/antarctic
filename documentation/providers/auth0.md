@@ -132,6 +132,8 @@ const scopes = ["openid", "profile", "email"];
 const url = await auth0.createAuthorizationURL(state, codeVerifier, scopes);
 ```
 
+> `username` from `getUser()` is the `nickname` claim. It is not unique, and is often the part of the email before the `@`.
+
 ### Revoke tokens
 
 Revoke tokens with `revokeToken()`. Currently, only refresh tokens can be revoked. It throws the same errors as `validateAuthorizationCode()`.

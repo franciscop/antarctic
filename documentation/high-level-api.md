@@ -60,6 +60,7 @@ The result is the same shape for every provider:
 {
 	id: string;
 	name?: string | null;
+	username?: string | null;
 	email?: string | null;
 	image?: string | null;
 	raw?: Record<string, unknown>;
@@ -70,6 +71,8 @@ The result is the same shape for every provider:
 ```
 
 Fields a provider does not expose are `null`. Reddit and Strava, for example, never return an email.
+
+`username` is the provider's handle, such as a GitHub `login`, while `name` is the display name. Users can change their handle, so identify accounts by `id`. On some providers it comes with a caveat, noted on the [provider's page](/providers).
 
 `raw` carries the provider's own payload for the fields the normalized shape does not model, such as a GitHub `company`, a Google `hd` domain, or a Keycloak `groups` claim:
 

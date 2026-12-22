@@ -94,6 +94,8 @@ const response = await fetch("https://api.kick.com/public/v1/users", {
 const user = await response.json();
 ```
 
+> `username` and `name` from `getUser()` are the same value, since Kick returns a single name.
+
 ### Revoke tokens
 
 Pass a token to `revokeToken()` to revoke all tokens associated with the authorization. This can throw the same errors as `validateAuthorizationCode()`.

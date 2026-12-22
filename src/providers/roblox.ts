@@ -120,6 +120,7 @@ export class Roblox {
 		return {
 			id: profileId(claims.sub),
 			name: profileString(claims.name) ?? profileString(claims.preferred_username),
+			username: profileString(claims.preferred_username),
 			email: null,
 			image: profileString(claims.picture),
 			raw: claims,

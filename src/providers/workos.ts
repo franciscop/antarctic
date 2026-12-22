@@ -114,6 +114,7 @@ export class WorkOS {
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.name) ?? (fullName !== "" ? fullName : null),
+			username: null,
 			email: profileString(profile.email),
 			image: profileString(profile.profile_picture_url),
 			raw: profile,

@@ -97,6 +97,7 @@ export class Tumblr {
 		return {
 			id: profileId(user.name),
 			name: profileString(user.name),
+			username: profileString(user.name),
 			email: null,
 			image: null,
 			raw: user,

@@ -110,9 +110,17 @@ export class Bungie {
 				? picturePath
 				: `https://www.bungie.net${picturePath.startsWith("/") ? "" : "/"}${picturePath}`;
 		}
+		const globalName = profileString(user.cachedBungieGlobalDisplayName);
+		const globalCode = user.cachedBungieGlobalDisplayNameCode;
+		let username: string | null = null;
+		if (globalName !== null && typeof globalCode === "number") {
+			// Bungie displays the code with leading zeros but returns it as a number.
+			username = `${globalName}#${globalCode.toString().padStart(4, "0")}`;
+		}
 		return {
 			id: profileId(user.membershipId),
 			name: profileString(user.cachedBungieGlobalDisplayName) ?? profileString(user.displayName),
+			username,
 			email: null,
 			image,
 			raw: user,

@@ -94,6 +94,7 @@ export class EpicGames {
 		return {
 			id: profileId(claims.sub),
 			name: profileString(claims.preferred_username),
+			username: profileString(claims.preferred_username),
 			// Epic Games does not expose user emails or avatars.
 			email: null,
 			image: null,

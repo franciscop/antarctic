@@ -121,6 +121,8 @@ const scopes = ["openid", "profile", "email"];
 const url = await salesforce.createAuthorizationURL(state, codeVerifier, scopes);
 ```
 
+> `username` from `getUser()` is the Salesforce username, which has the format of an email address but may not be a real one.
+
 ### Revoke tokens
 
 Revoke tokens with `revokeToken()`. This can throw the same errors as `validateAuthorizationCode()`.

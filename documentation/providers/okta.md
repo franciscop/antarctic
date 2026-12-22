@@ -78,6 +78,10 @@ try {
 }
 ```
 
+### Get user profile
+
+> `username` from `getUser()` is the `preferred_username` claim, which is an email address by default.
+
 ### Revoke tokens
 
 Use `revokeToken()` to revoke a token. This can throw the same errors as `validateAuthorizationCode()`.

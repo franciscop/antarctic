@@ -108,6 +108,7 @@ export class GitLab {
 		return {
 			id: profileId(claims.sub),
 			name: profileString(claims.name) ?? profileString(claims.nickname),
+			username: profileString(claims.nickname),
 			email: profileString(claims.email),
 			image: profileString(claims.picture),
 			raw: claims,

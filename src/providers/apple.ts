@@ -123,6 +123,7 @@ export class Apple {
 		return {
 			id: profileId(claims.sub),
 			name: null,
+			username: null,
 			email: profileString(claims.email),
 			image: null,
 			raw: claims,

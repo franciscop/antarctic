@@ -147,6 +147,7 @@ export class Kick {
 		return {
 			id: profileId(profile.user_id),
 			name: profileString(profile.name),
+			username: profileString(profile.name),
 			email: profileString(profile.email),
 			image: profileString(profile.profile_picture),
 			raw: profile,
