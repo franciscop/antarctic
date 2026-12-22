@@ -116,6 +116,7 @@ export class VK {
 			name: nameParts.length > 0 ? nameParts.join(" ") : null,
 			username: profileString(user.domain),
 			email,
+			emailVerified: null,
 			image: profileString(user.photo_200),
 			raw: user,
 			...extractOAuthTokens(tokens)

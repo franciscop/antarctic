@@ -91,3 +91,5 @@ const response = await fetch("https://api.mercadolibre.com/users/me", {
 });
 const user = await response.json();
 ```
+
+> `emailVerified` from `getUser()` is `null` when Mercado Libre leaves the status out of the profile.

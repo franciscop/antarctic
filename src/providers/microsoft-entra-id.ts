@@ -179,6 +179,7 @@ export class MicrosoftEntraId {
 			name: profileString(claims.name),
 			username: profileString(claims.preferred_username),
 			email: profileString(claims.email) ?? profileString(claims.preferred_username),
+			emailVerified: null,
 			image: profileString(claims.picture),
 			raw: claims,
 			...extractOAuthTokens(tokens)

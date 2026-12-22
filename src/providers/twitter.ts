@@ -123,6 +123,7 @@ export class Twitter {
 			name: profileString(user.name) ?? profileString(user.username),
 			username: profileString(user.username),
 			email: null,
+			emailVerified: null,
 			image: profileString(user.profile_image_url),
 			raw: user,
 			...extractOAuthTokens(tokens)

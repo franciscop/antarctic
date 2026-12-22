@@ -4,6 +4,7 @@ import {
 	fetchUserProfile,
 	generateOAuthState,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -110,11 +111,17 @@ export class Kakao {
 		const profile = await fetchUserProfile(userEndpoint, tokens.accessToken());
 		let name: string | null = null;
 		let email: string | null = null;
+		let emailVerified: boolean | null = null;
 		let image: string | null = null;
 		const account = profile.kakao_account;
 		if (typeof account === "object" && account !== null) {
 			const accountRecord = account as Record<string, unknown>;
 			email = profileString(accountRecord.email);
+			// An invalid email has since moved to another Kakao account.
+			emailVerified =
+				accountRecord.is_email_valid === false
+					? false
+					: profileBoolean(accountRecord.is_email_verified);
 			const kakaoProfile = accountRecord.profile;
 			if (typeof kakaoProfile === "object" && kakaoProfile !== null) {
 				const profileRecord = kakaoProfile as Record<string, unknown>;
@@ -127,6 +134,7 @@ export class Kakao {
 			name,
 			username: null,
 			email,
+			emailVerified,
 			image,
 			raw: profile,
 			...extractOAuthTokens(tokens)

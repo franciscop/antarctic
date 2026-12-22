@@ -123,6 +123,7 @@ export class Box {
 			name: profileString(profile.name),
 			username: null,
 			email: profileString(profile.login),
+			emailVerified: null,
 			image: profileString(profile.avatar_url),
 			raw: profile,
 			...extractOAuthTokens(tokens)

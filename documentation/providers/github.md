@@ -124,3 +124,5 @@ const response = await fetch("https://api.github.com/user/emails", {
 });
 const emails = await response.json();
 ```
+
+> `emailVerified` from `getUser()` is `null` without the `user:email` scope, which is requested by default.

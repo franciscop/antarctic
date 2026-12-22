@@ -103,6 +103,7 @@ export class Yandex {
 				profileString(profile.login),
 			username: profileString(profile.login),
 			email: profileString(profile.default_email),
+			emailVerified: null,
 			image,
 			raw: profile,
 			...extractOAuthTokens(tokens)

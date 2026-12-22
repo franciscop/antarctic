@@ -7,6 +7,7 @@ import {
 	generateOAuthState,
 	InvalidOAuthCallbackError,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -140,6 +141,7 @@ export class AmazonCognito {
 				profileString(claims.username),
 			username: profileString(claims["cognito:username"]) ?? profileString(claims.username),
 			email: profileString(claims.email),
+			emailVerified: profileBoolean(claims.email_verified),
 			image: profileString(claims.picture),
 			raw: claims,
 			...extractOAuthTokens(tokens)

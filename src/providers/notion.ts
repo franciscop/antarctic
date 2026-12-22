@@ -4,6 +4,7 @@ import {
 	generateOAuthState,
 	OAuthProviderError,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -91,14 +92,18 @@ export class Notion {
 		}
 		const profile = user as Record<string, unknown>;
 		let email: string | null = null;
+		let emailVerified: boolean | null = null;
 		if (typeof profile.person === "object" && profile.person !== null) {
-			email = profileString((profile.person as Record<string, unknown>).email);
+			const person = profile.person as Record<string, unknown>;
+			email = profileString(person.email);
+			emailVerified = profileBoolean(person.email_verified);
 		}
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.name),
 			username: null,
 			email,
+			emailVerified,
 			image: profileString(profile.avatar_url),
 			raw: profile,
 			...extractOAuthTokens(tokens)

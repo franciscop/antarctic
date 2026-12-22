@@ -23,9 +23,9 @@ import type {
 	SavedOAuthState
 } from "../auth.js";
 
-const authorizationEndpoint = "https://www.coinbase.com/oauth/authorize";
-const tokenEndpoint = "https://www.coinbase.com/oauth/token";
-const tokenRevocationEndpoint = "https://api.coinbase.com/oauth/revoke";
+const authorizationEndpoint = "https://login.coinbase.com/oauth2/auth";
+const tokenEndpoint = "https://login.coinbase.com/oauth2/token";
+const tokenRevocationEndpoint = "https://login.coinbase.com/oauth2/revoke";
 const userEndpoint = "https://api.coinbase.com/v2/user";
 
 const envPrefix = "COINBASE";
@@ -67,7 +67,8 @@ export class Coinbase {
 		url.searchParams.set("client_id", this.clientId);
 		url.searchParams.set("state", state);
 		if (scopes.length > 0) {
-			url.searchParams.set("scope", scopes.join(" "));
+			// Coinbase deviates from the RFC and uses a comma-delimited string instead of spaces.
+			url.searchParams.set("scope", scopes.join(","));
 		}
 		url.searchParams.set("redirect_uri", this.redirectURI);
 		return url;
@@ -102,6 +103,7 @@ export class Coinbase {
 		body.set("client_id", this.clientId);
 		body.set("client_secret", this.clientSecret);
 		const request = createOAuth2Request(tokenRevocationEndpoint, body);
+		request.headers.set("Authorization", `Bearer ${token}`);
 		await sendTokenRevocationRequest(request);
 	}
 
@@ -129,6 +131,7 @@ export class Coinbase {
 			name: profileString(user.name) ?? profileString(user.username),
 			username: profileString(user.username),
 			email: profileString(user.email),
+			emailVerified: null,
 			image: profileString(user.avatar_url),
 			raw: user,
 			...extractOAuthTokens(tokens)

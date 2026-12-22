@@ -93,12 +93,15 @@ export class Tumblr {
 				user = inner as Record<string, unknown>;
 			}
 		}
-		// Tumblr only exposes the username: no stable numeric id, email, or avatar.
+		const blogs = Array.isArray(user.blogs) ? (user.blogs as Record<string, unknown>[]) : [];
+		const primaryBlog = blogs.find((blog) => blog?.primary === true);
+		// Tumblr has no user id, and the username can change, so use the primary blog's uuid.
 		return {
-			id: profileId(user.name),
+			id: profileId(primaryBlog?.uuid),
 			name: profileString(user.name),
 			username: profileString(user.name),
 			email: null,
+			emailVerified: null,
 			image: null,
 			raw: user,
 			...extractOAuthTokens(tokens)

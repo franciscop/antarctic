@@ -92,6 +92,7 @@ export class Figma {
 			name: profileString(profile.handle),
 			username: null,
 			email: profileString(profile.email),
+			emailVerified: null,
 			image: profileString(profile.img_url),
 			raw: profile,
 			...extractOAuthTokens(tokens)

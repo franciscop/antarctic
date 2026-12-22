@@ -1,6 +1,11 @@
 import * as vitest from "bun:test";
 
-import { createS256CodeChallenge, generateCodeVerifier, generateState } from "./oauth2.js";
+import {
+	createS256CodeChallenge,
+	generateCodeVerifier,
+	generateState,
+	OAuth2Tokens
+} from "./oauth2.js";
 
 vitest.test("createS256CodeChallenge()", async () => {
 	// RFC 7636 appendix B.
@@ -23,4 +28,17 @@ vitest.test("generateState() and generateCodeVerifier()", () => {
 	}
 	vitest.expect(generateState()).not.toBe(generateState());
 	vitest.expect(generateCodeVerifier()).not.toBe(generateCodeVerifier());
+});
+
+vitest.test("OAuth2Tokens.scopes()", () => {
+	for (const scope of ["a b", "a,b", "a, b", ["a", "b"]]) {
+		const tokens = new OAuth2Tokens({ scope });
+		vitest.expect(tokens.hasScopes()).toBe(true);
+		vitest.expect(tokens.scopes()).toStrictEqual(["a", "b"]);
+	}
+	vitest.expect(new OAuth2Tokens({ scope: "" }).scopes()).toStrictEqual([]);
+
+	const missing = new OAuth2Tokens({});
+	vitest.expect(missing.hasScopes()).toBe(false);
+	vitest.expect(() => missing.scopes()).toThrow();
 });

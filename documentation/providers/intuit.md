@@ -98,6 +98,8 @@ const scopes = ["openid", "profile", "email"];
 const url = intuit.createAuthorizationURL(state, scopes);
 ```
 
+> `emailVerified` from `getUser()` is `null` when Intuit leaves it out of the profile.
+
 ### Refresh access tokens
 
 Use `refreshAccessToken()` to get a new access token using a refresh token. The returned values are the same as authorization code validation. This method also returns `OAuth2Tokens` and throws the same errors as `validateAuthorizationCode()`

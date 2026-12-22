@@ -5,6 +5,7 @@ import {
 	fetchUserProfile,
 	generateOAuthState,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -100,6 +101,7 @@ export class Yahoo {
 			name: profileString(claims.name) ?? (fullName !== "" ? fullName : null),
 			username: null,
 			email: profileString(claims.email),
+			emailVerified: profileBoolean(claims.email_verified),
 			image: profileString(claims.picture),
 			raw: claims,
 			...extractOAuthTokens(tokens)

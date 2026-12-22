@@ -130,6 +130,7 @@ export class Mastodon {
 			name: profileString(profile.display_name) ?? profileString(profile.username),
 			username: profileString(profile.username),
 			email: null,
+			emailVerified: null,
 			image: profileString(profile.avatar),
 			raw: profile,
 			...extractOAuthTokens(tokens)

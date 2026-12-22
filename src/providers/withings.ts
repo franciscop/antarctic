@@ -109,6 +109,7 @@ export class Withings {
 			name: null,
 			username: null,
 			email: null,
+			emailVerified: null,
 			image: null,
 			raw: data,
 			...extractOAuthTokens(tokens)

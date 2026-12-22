@@ -23,6 +23,7 @@ interface OAuthUser {
 	name?: string | null;
 	username?: string | null;
 	email?: string | null;
+	emailVerified?: boolean | null;
 	image?: string | null;
 	raw?: Record<string, unknown>;
 	accessToken?: string;
@@ -34,6 +35,8 @@ interface OAuthUser {
 Fields the provider does not expose are `null`.
 
 `username` is the provider's handle, such as a GitHub `login`, while `name` is the display name. Users can change their handle, so identify accounts by `id`.
+
+`emailVerified` is `true` only when the provider says it checked that the user owns the email, `false` when it says it did not, and `null` when it does not say. Only link an account to an existing one by email when `emailVerified` is `true`. Otherwise, anyone who signs up at the provider with someone else's address can take over their account.
 
 `raw` is the provider's own payload, so you can read fields the normalized shape does not model. It is the profile response for providers with a user endpoint, and the decoded ID token claims for OIDC providers.
 

@@ -8,6 +8,7 @@ import {
 	generateOAuthState,
 	InvalidOAuthCallbackError,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -138,6 +139,7 @@ export class Authentik {
 			name: profileString(claims.name) ?? profileString(claims.preferred_username),
 			username: profileString(claims.preferred_username),
 			email: profileString(claims.email),
+			emailVerified: profileBoolean(claims.email_verified),
 			image: profileString(claims.picture),
 			raw: claims,
 			...extractOAuthTokens(tokens)

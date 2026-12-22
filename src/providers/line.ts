@@ -142,6 +142,7 @@ export class Line {
 			name: profileString(claims.name),
 			username: null,
 			email: profileString(claims.email),
+			emailVerified: null,
 			image: profileString(claims.picture),
 			raw: claims,
 			...extractOAuthTokens(tokens)

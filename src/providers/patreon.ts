@@ -5,6 +5,7 @@ import {
 	generateOAuthState,
 	OAuthProviderError,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -109,7 +110,7 @@ export class Patreon {
 		resolveOAuthState(state, saved);
 		const tokens = await this.validateAuthorizationCode(code);
 		const url = new URL(identityEndpoint);
-		url.searchParams.set("fields[user]", "email,full_name,image_url,vanity");
+		url.searchParams.set("fields[user]", "email,full_name,image_url,is_email_verified,vanity");
 		const response = await fetchUserProfile(url, tokens.accessToken());
 		const data = response.data;
 		if (typeof data !== "object" || data === null) {
@@ -124,6 +125,7 @@ export class Patreon {
 			name: profileString(attributes.full_name),
 			username: profileString(attributes.vanity),
 			email: profileString(attributes.email),
+			emailVerified: profileBoolean(attributes.is_email_verified),
 			image: profileString(attributes.image_url),
 			raw: user,
 			...extractOAuthTokens(tokens)

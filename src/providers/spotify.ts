@@ -111,6 +111,7 @@ export class Spotify {
 		}
 		const tokens = await this.validateAuthorizationCode(code, stored.codeVerifier);
 		const profile = await fetchUserProfile(userEndpoint, tokens.accessToken());
+		const email = profileString(profile.email);
 		let image: string | null = null;
 		if (Array.isArray(profile.images) && profile.images.length > 0) {
 			const first = profile.images[0] as Record<string, unknown>;
@@ -120,7 +121,9 @@ export class Spotify {
 			id: profileId(profile.id),
 			name: profileString(profile.display_name),
 			username: null,
-			email: profileString(profile.email),
+			email,
+			// Spotify documents this email as unverified.
+			emailVerified: email === null ? null : false,
 			image,
 			raw: profile,
 			...extractOAuthTokens(tokens)

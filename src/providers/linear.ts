@@ -102,6 +102,7 @@ export class Linear {
 			name: profileString(viewer.name),
 			username: profileString(viewer.displayName),
 			email: profileString(viewer.email),
+			emailVerified: null,
 			image: profileString(viewer.avatarUrl),
 			raw: viewer,
 			...extractOAuthTokens(tokens)

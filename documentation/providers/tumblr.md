@@ -97,3 +97,5 @@ const response = await fetch("https://api.tumblr.com/v2/user/info", {
 });
 const user = await response.json();
 ```
+
+> `id` from `getUser()` is the `uuid` of the user's primary blog, since Tumblr has no user ID and usernames can change.

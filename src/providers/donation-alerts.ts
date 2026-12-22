@@ -119,6 +119,7 @@ export class DonationAlerts {
 			name: profileString(user.name) ?? profileString(user.code),
 			username: profileString(user.code),
 			email: profileString(user.email),
+			emailVerified: null,
 			image: profileString(user.avatar),
 			raw: user,
 			...extractOAuthTokens(tokens)

@@ -6,6 +6,7 @@ import {
 	generateOAuthState,
 	OAuthProviderError,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -97,6 +98,7 @@ export class Slack {
 			name: profileString(claims.name),
 			username: null,
 			email: profileString(claims.email),
+			emailVerified: profileBoolean(claims.email_verified),
 			image: profileString(claims.picture),
 			raw: claims,
 			...extractOAuthTokens(tokens)

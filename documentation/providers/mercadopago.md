@@ -78,3 +78,7 @@ try {
 	// Parse error
 }
 ```
+
+### Get user profile
+
+> `emailVerified` from `getUser()` is `null` when Mercado Pago leaves the status out of the profile.

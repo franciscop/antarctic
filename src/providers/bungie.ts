@@ -122,6 +122,7 @@ export class Bungie {
 			name: profileString(user.cachedBungieGlobalDisplayName) ?? profileString(user.displayName),
 			username,
 			email: null,
+			emailVerified: null,
 			image,
 			raw: user,
 			...extractOAuthTokens(tokens)

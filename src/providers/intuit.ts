@@ -4,6 +4,7 @@ import {
 	fetchUserProfile,
 	generateOAuthState,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -103,6 +104,7 @@ export class Intuit {
 			name,
 			username: null,
 			email: profileString(claims.email),
+			emailVerified: profileBoolean(claims.emailVerified),
 			image: null,
 			raw: claims,
 			...extractOAuthTokens(tokens)

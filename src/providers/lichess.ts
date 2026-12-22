@@ -107,6 +107,7 @@ export class Lichess {
 			name: profileString(profile.username),
 			username: profileString(profile.username),
 			email,
+			emailVerified: null,
 			image: null,
 			raw: profile,
 			...extractOAuthTokens(tokens)

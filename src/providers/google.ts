@@ -7,6 +7,7 @@ import {
 	generateOAuthState,
 	InvalidOAuthCallbackError,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -125,6 +126,7 @@ export class Google {
 			name: profileString(claims.name),
 			username: null,
 			email: profileString(claims.email),
+			emailVerified: profileBoolean(claims.email_verified),
 			image: profileString(claims.picture),
 			raw: claims,
 			...extractOAuthTokens(tokens)

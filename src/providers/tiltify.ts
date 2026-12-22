@@ -122,6 +122,7 @@ export class Tiltify {
 			name: profileString(user.username),
 			username: profileString(user.username),
 			email: null,
+			emailVerified: null,
 			image,
 			raw: user,
 			...extractOAuthTokens(tokens)

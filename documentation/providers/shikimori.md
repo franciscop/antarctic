@@ -74,7 +74,7 @@ try {
 ### Get user profile
 
 ```ts
-const response = await fetch("https://shikimori.one/api/users/whoami", {
+const response = await fetch("https://shikimori.io/api/users/whoami", {
 	headers: {
 		Authorization: `Bearer ${accessToken}`
 	}

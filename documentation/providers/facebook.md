@@ -61,3 +61,5 @@ searchParams.set("fields", ["id", "name", "picture", "email"].join(","));
 const response = await fetch("https://graph.facebook.com/me" + "?" + searchParams.toString());
 const user = await response.json();
 ```
+
+> `emailVerified` from `getUser()` is always `null`, since Facebook does not say whether the email is verified.

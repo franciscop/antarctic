@@ -6,6 +6,7 @@ import {
 	generateOAuthState,
 	InvalidOAuthCallbackError,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -122,6 +123,7 @@ export class Zoom {
 			name: profileString(profile.display_name) ?? (fullName !== "" ? fullName : null),
 			username: null,
 			email: profileString(profile.email),
+			emailVerified: profileBoolean(profile.verified),
 			image: profileString(profile.pic_url),
 			raw: profile,
 			...extractOAuthTokens(tokens)

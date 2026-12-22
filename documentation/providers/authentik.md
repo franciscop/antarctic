@@ -71,6 +71,8 @@ const idToken = tokens.idToken();
 const claims = arctic.decodeIdToken(idToken);
 ```
 
+> `emailVerified` from `getUser()` is `false` by default since Authentik 2025.10. Return `email_verified` from a custom email scope mapping to change it.
+
 ### Refresh access tokens
 
 Use `refreshAccessToken()` to get a new access token using a refresh token. This method also returns `OAuth2Tokens` and throws the same errors as `validateAuthorizationCode()`.

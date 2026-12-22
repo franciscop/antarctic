@@ -122,6 +122,7 @@ export class Roblox {
 			name: profileString(claims.name) ?? profileString(claims.preferred_username),
 			username: profileString(claims.preferred_username),
 			email: null,
+			emailVerified: null,
 			image: profileString(claims.picture),
 			raw: claims,
 			...extractOAuthTokens(tokens)

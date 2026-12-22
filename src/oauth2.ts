@@ -44,12 +44,21 @@ export class OAuth2Tokens {
 	}
 
 	public hasScopes(): boolean {
-		return "scope" in this.data && typeof this.data.scope === "string";
+		return (
+			"scope" in this.data &&
+			(typeof this.data.scope === "string" || Array.isArray(this.data.scope))
+		);
 	}
 
 	public scopes(): string[] {
-		if ("scope" in this.data && typeof this.data.scope === "string") {
-			return this.data.scope.split(" ");
+		if ("scope" in this.data) {
+			// The RFC uses spaces, but GitHub and TikTok send commas and Twitch an array.
+			if (typeof this.data.scope === "string") {
+				return this.data.scope.split(/[\s,]+/).filter((scope) => scope !== "");
+			}
+			if (Array.isArray(this.data.scope)) {
+				return this.data.scope.filter((scope) => typeof scope === "string");
+			}
 		}
 		throw new Error("Missing or invalid 'scope' field");
 	}

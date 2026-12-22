@@ -149,6 +149,7 @@ export class Kick {
 			name: profileString(profile.name),
 			username: profileString(profile.name),
 			email: profileString(profile.email),
+			emailVerified: null,
 			image: profileString(profile.profile_picture),
 			raw: profile,
 			...extractOAuthTokens(tokens)

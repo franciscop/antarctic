@@ -7,6 +7,7 @@ import {
 	generateOAuthState,
 	InvalidOAuthCallbackError,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -145,6 +146,7 @@ export class Polar {
 			name: profileString(claims.name),
 			username: null,
 			email: profileString(claims.email),
+			emailVerified: profileBoolean(claims.email_verified),
 			// Polar's userinfo response has no avatar field.
 			image: null,
 			raw: claims,

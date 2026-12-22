@@ -115,6 +115,7 @@ export class Naver {
 			name: profileString(user.name) ?? profileString(user.nickname),
 			username: null,
 			email: profileString(user.email),
+			emailVerified: null,
 			image: profileString(user.profile_image),
 			raw: user,
 			...extractOAuthTokens(tokens)

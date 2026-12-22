@@ -89,3 +89,5 @@ const response = await fetch("https://api.atlassian.com/me", {
 });
 const user = await response.json();
 ```
+
+> `emailVerified` from `getUser()` is `null` when Atlassian leaves it out of the profile.

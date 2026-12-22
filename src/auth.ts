@@ -8,6 +8,8 @@ export interface OAuthUser {
 	// The provider's handle, as distinct from the display name.
 	username?: string | null;
 	email?: string | null;
+	// null when the provider does not say.
+	emailVerified?: boolean | null;
 	image?: string | null;
 	// The provider's own profile payload, untouched.
 	raw?: Record<string, unknown>;
@@ -139,7 +141,6 @@ export function resolveScopes(
 
 export interface StoredOAuthState {
 	codeVerifier?: string;
-	nonce?: string;
 	// Only for providers that also need the scopes when exchanging the code.
 	scopes?: string[];
 }
@@ -271,6 +272,48 @@ export function profileString(value: unknown): string | null {
 		return value;
 	}
 	return null;
+}
+
+// Apple and Cognito can send booleans as strings, and Zoom as 1 or 0.
+export function profileBoolean(value: unknown): boolean | null {
+	if (value === true || value === "true" || value === 1) {
+		return true;
+	}
+	if (value === false || value === "false" || value === 0) {
+		return false;
+	}
+	return null;
+}
+
+export interface UserEmail {
+	email: string;
+	primary: boolean;
+	verified: boolean | null;
+}
+
+// The list needs its own scope on most providers, so a failure is not fatal.
+export async function fetchUserEmails(url: string, accessToken: string): Promise<UserEmail[]> {
+	let data: unknown;
+	try {
+		data = await fetchUserProfile(url, accessToken);
+	} catch {
+		return [];
+	}
+	if (!Array.isArray(data)) {
+		return [];
+	}
+	const emails: UserEmail[] = [];
+	for (const entry of data) {
+		const email = profileString(entry?.email);
+		if (email !== null) {
+			emails.push({
+				email,
+				primary: entry.primary === true,
+				verified: profileBoolean(entry.verified)
+			});
+		}
+	}
+	return emails;
 }
 
 export function profileId(value: unknown): string {

@@ -125,6 +125,7 @@ export class Twitch {
 			name: profileString(user.display_name) ?? profileString(user.login),
 			username: profileString(user.login),
 			email: profileString(user.email),
+			emailVerified: null,
 			image: profileString(user.profile_image_url),
 			raw: user,
 			...extractOAuthTokens(tokens)

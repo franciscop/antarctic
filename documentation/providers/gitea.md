@@ -95,3 +95,5 @@ const response = await fetch("https://gitea.com/api/v1/user", {
 });
 const user = await response.json();
 ```
+
+> `emailVerified` from `getUser()` is `null` without the `read:user` scope, which is requested by default.

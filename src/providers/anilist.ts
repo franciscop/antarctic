@@ -88,6 +88,7 @@ export class AniList {
 			name: profileString(viewer.name),
 			username: profileString(viewer.name),
 			email: null,
+			emailVerified: null,
 			image,
 			raw: viewer,
 			...extractOAuthTokens(tokens)

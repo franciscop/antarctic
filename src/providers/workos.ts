@@ -116,6 +116,7 @@ export class WorkOS {
 			name: profileString(profile.name) ?? (fullName !== "" ? fullName : null),
 			username: null,
 			email: profileString(profile.email),
+			emailVerified: null,
 			image: profileString(profile.profile_picture_url),
 			raw: profile,
 			...extractOAuthTokens(tokens)

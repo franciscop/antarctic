@@ -91,6 +91,7 @@ export class Reddit {
 			name: profileString(profile.name),
 			username: profileString(profile.name),
 			email: null,
+			emailVerified: null,
 			image: profileString(profile.icon_img),
 			raw: profile,
 			...extractOAuthTokens(tokens)

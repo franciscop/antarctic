@@ -6,6 +6,7 @@ import {
 	extractOAuthTokens,
 	generateOAuthState,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -125,6 +126,7 @@ export class Apple {
 			name: null,
 			username: null,
 			email: profileString(claims.email),
+			emailVerified: profileBoolean(claims.email_verified),
 			image: null,
 			raw: claims,
 			...extractOAuthTokens(tokens)

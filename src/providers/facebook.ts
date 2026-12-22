@@ -22,9 +22,9 @@ import type {
 	SavedOAuthState
 } from "../auth.js";
 
-const authorizationEndpoint = "https://www.facebook.com/v16.0/dialog/oauth";
-const tokenEndpoint = "https://graph.facebook.com/v16.0/oauth/access_token";
-const userEndpoint = "https://graph.facebook.com/v16.0/me";
+const authorizationEndpoint = "https://www.facebook.com/v27.0/dialog/oauth";
+const tokenEndpoint = "https://graph.facebook.com/v27.0/oauth/access_token";
+const userEndpoint = "https://graph.facebook.com/v27.0/me";
 
 const envPrefix = "FACEBOOK";
 const defaultScopes = ["public_profile", "email"];
@@ -111,6 +111,7 @@ export class Facebook {
 			name: profileString(profile.name),
 			username: null,
 			email: profileString(profile.email),
+			emailVerified: null,
 			image,
 			raw: profile,
 			...extractOAuthTokens(tokens)

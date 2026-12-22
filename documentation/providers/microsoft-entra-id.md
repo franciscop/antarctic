@@ -115,3 +115,5 @@ const url = await entraId.createAuthorizationURL(state, codeVerifier, scopes);
 ```
 
 > `username` from `getUser()` is the `preferred_username` claim, which is usually an email address.
+
+> `emailVerified` from `getUser()` is always `null`. An organization's administrator can set a user's email to any address, so never use it to identify a user or link accounts.

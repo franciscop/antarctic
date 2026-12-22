@@ -106,6 +106,7 @@ export class FortyTwo {
 			name: profileString(profile.displayname) ?? profileString(profile.login),
 			username: profileString(profile.login),
 			email: profileString(profile.email),
+			emailVerified: null,
 			image,
 			raw: profile,
 			...extractOAuthTokens(tokens)

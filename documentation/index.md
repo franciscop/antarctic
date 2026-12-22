@@ -29,7 +29,7 @@ const user = await github.getUser(request.url, JSON.parse(getCookie("oauth")));
 // { id: "1", name: "The Octocat", email: "octocat@github.com", image: "https://..." }
 ```
 
-`getAuthorizationURL()` generates the `state` and the PKCE verifier and returns them alongside the `url`. `getUser()` checks the `state` against the one you kept, exchanges the code, fetches the profile, and returns the same shape for every provider: `{ id, name, email, image, raw, accessToken, refreshToken, scopes }`.
+`getAuthorizationURL()` generates the `state` and the PKCE verifier and returns them alongside the `url`. `getUser()` checks the `state` against the one you kept, exchanges the code, fetches the profile, and returns the same shape for every provider: `{ id, name, username, email, emailVerified, image, raw, accessToken, refreshToken, scopes }`.
 
 Credentials come from the environment when you do not pass them, so the example above reads `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. See the [high level API](/high-level-api) for the full flow, and [providers](/providers) for what each one supports.
 

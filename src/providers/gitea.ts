@@ -2,6 +2,7 @@ import { CodeChallengeMethod, OAuth2Client } from "../client.js";
 import { joinURIAndPath } from "../request.js";
 import {
 	extractOAuthTokens,
+	fetchUserEmails,
 	fetchUserProfile,
 	generateOAuthCodeVerifier,
 	generateOAuthState,
@@ -124,12 +125,18 @@ export class Gitea {
 		}
 		const tokens = await this.validateAuthorizationCode(code, stored.codeVerifier);
 		const userEndpoint = joinURIAndPath(this.baseURL, "/api/v1/user");
-		const profile = await fetchUserProfile(userEndpoint, tokens.accessToken());
+		// The verified flag is only in the emails list.
+		const [profile, emails] = await Promise.all([
+			fetchUserProfile(userEndpoint, tokens.accessToken()),
+			fetchUserEmails(joinURIAndPath(userEndpoint, "/emails"), tokens.accessToken())
+		]);
+		const email = profileString(profile.email);
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.full_name) ?? profileString(profile.login),
 			username: profileString(profile.login),
-			email: profileString(profile.email),
+			email,
+			emailVerified: emails.find((entry) => entry.email === email)?.verified ?? null,
 			image: profileString(profile.avatar_url),
 			raw: profile,
 			...extractOAuthTokens(tokens)

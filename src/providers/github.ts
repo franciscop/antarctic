@@ -9,6 +9,7 @@ import {
 import { OAuth2Tokens } from "../oauth2.js";
 import {
 	extractOAuthTokens,
+	fetchUserEmails,
 	fetchUserProfile,
 	generateOAuthState,
 	parseCallbackQuery,
@@ -26,7 +27,8 @@ import type {
 	OAuthCallbackQuery,
 	OAuthUser,
 	ProviderOptions,
-	SavedOAuthState
+	SavedOAuthState,
+	UserEmail
 } from "../auth.js";
 
 const authorizationEndpoint = "https://github.com/login/oauth/authorize";
@@ -117,16 +119,18 @@ export class GitHub {
 		resolveOAuthState(state, saved);
 		const tokens = await this.validateAuthorizationCode(code);
 		const accessToken = tokens.accessToken();
-		const profile = await fetchUserProfile(userEndpoint, accessToken);
-		let email = profileString(profile.email);
-		if (email === null) {
-			email = await fetchPrimaryEmail(accessToken);
-		}
+		// Private emails and the verified flag are only in the emails list.
+		const [profile, emails] = await Promise.all([
+			fetchUserProfile(userEndpoint, accessToken),
+			fetchUserEmails(userEmailsEndpoint, accessToken)
+		]);
+		const email = profileString(profile.email) ?? pickEmail(emails);
 		return {
 			id: profileId(profile.id),
 			name: profileString(profile.name) ?? profileString(profile.login),
 			username: profileString(profile.login),
 			email,
+			emailVerified: emails.find((entry) => entry.email === email)?.verified ?? null,
 			image: profileString(profile.avatar_url),
 			raw: profile,
 			...extractOAuthTokens(tokens)
@@ -134,23 +138,11 @@ export class GitHub {
 	}
 }
 
-// Private emails are not included in the profile and need the user:email scope.
-async function fetchPrimaryEmail(accessToken: string): Promise<string | null> {
-	let emails: unknown;
-	try {
-		emails = await fetchUserProfile(userEmailsEndpoint, accessToken);
-	} catch {
-		return null;
-	}
-	if (!Array.isArray(emails)) {
-		return null;
-	}
-	const entries = emails.filter(
-		(entry): entry is { email: string; primary?: boolean; verified?: boolean } =>
-			typeof entry === "object" && entry !== null && typeof entry.email === "string"
-	);
-	const primary = entries.find((entry) => entry.primary === true);
-	return primary?.email ?? entries[0]?.email ?? null;
+function pickEmail(emails: UserEmail[]): string | null {
+	const verified = emails.filter((entry) => entry.verified === true);
+	const candidates = verified.length > 0 ? verified : emails;
+	const picked = candidates.find((entry) => entry.primary) ?? candidates[0];
+	return picked?.email ?? null;
 }
 
 async function sendTokenRequest(request: Request): Promise<OAuth2Tokens> {

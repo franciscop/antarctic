@@ -62,6 +62,7 @@ The result is the same shape for every provider:
 	name?: string | null;
 	username?: string | null;
 	email?: string | null;
+	emailVerified?: boolean | null;
 	image?: string | null;
 	raw?: Record<string, unknown>;
 	accessToken?: string;
@@ -73,6 +74,8 @@ The result is the same shape for every provider:
 Fields a provider does not expose are `null`. Reddit and Strava, for example, never return an email.
 
 `username` is the provider's handle, such as a GitHub `login`, while `name` is the display name. Users can change their handle, so identify accounts by `id`. On some providers it comes with a caveat, noted on the [provider's page](/providers).
+
+`emailVerified` is `true` only when the provider says it checked that the user owns the email, `false` when it says it did not, and `null` when it does not say. Only link an account to an existing one by email when `emailVerified` is `true`. Otherwise, anyone who signs up at the provider with someone else's address can take over their account.
 
 `raw` carries the provider's own payload for the fields the normalized shape does not model, such as a GitHub `company`, a Google `hd` domain, or a Keycloak `groups` claim:
 

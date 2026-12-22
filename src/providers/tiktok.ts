@@ -141,9 +141,7 @@ export class TikTok {
 		const tokens = await this.validateAuthorizationCode(code, stored.codeVerifier);
 		const url = new URL(userEndpoint);
 		const fields = ["open_id", "display_name", "avatar_url"];
-		// TikTok separates granted scopes with commas, so tokens.scopes() cannot split them.
-		const granted = profileString((tokens.data as Record<string, unknown>).scope) ?? "";
-		if (granted.split(/[\s,]+/).includes("user.info.profile")) {
+		if (tokens.hasScopes() && tokens.scopes().includes("user.info.profile")) {
 			fields.push("username");
 		}
 		url.searchParams.set("fields", fields.join(","));
@@ -161,6 +159,7 @@ export class TikTok {
 			name: profileString(user.display_name),
 			username: profileString(user.username),
 			email: null,
+			emailVerified: null,
 			image: profileString(user.avatar_url),
 			raw: user,
 			...extractOAuthTokens(tokens)

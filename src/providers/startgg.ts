@@ -184,6 +184,7 @@ export class StartGG {
 			name: profileString(profile.name),
 			username,
 			email: profileString(profile.email),
+			emailVerified: null,
 			image,
 			raw: profile,
 			...extractOAuthTokens(tokens)

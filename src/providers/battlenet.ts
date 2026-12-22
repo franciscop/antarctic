@@ -100,6 +100,7 @@ export class BattleNet {
 			name: profileString(profile.battletag),
 			username: profileString(profile.battletag),
 			email: null,
+			emailVerified: null,
 			image: null,
 			raw: profile,
 			...extractOAuthTokens(tokens)

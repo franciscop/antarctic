@@ -6,6 +6,7 @@ import {
 	generateOAuthState,
 	InvalidOAuthCallbackError,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -123,6 +124,7 @@ export class Discord {
 			name: profileString(profile.global_name) ?? profileString(profile.username),
 			username: profileString(profile.username),
 			email: profileString(profile.email),
+			emailVerified: profileBoolean(profile.verified),
 			image: avatar === null ? null : `https://cdn.discordapp.com/avatars/${id}/${avatar}.png`,
 			raw: profile,
 			...extractOAuthTokens(tokens)

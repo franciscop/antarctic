@@ -102,6 +102,7 @@ export class MyAnimeList {
 			name: profileString(profile.name),
 			username: profileString(profile.name),
 			email: null,
+			emailVerified: null,
 			image: profileString(profile.picture),
 			raw: profile,
 			...extractOAuthTokens(tokens)

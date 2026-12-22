@@ -117,6 +117,7 @@ export class Strava {
 			name: name !== "" ? name : null,
 			username: profileString(profile.username),
 			email: null,
+			emailVerified: null,
 			image: profileString(profile.profile),
 			raw: profile,
 			...extractOAuthTokens(tokens)

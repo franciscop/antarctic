@@ -115,7 +115,10 @@ vitest.test("GitHub.getUser()", async () => {
 		if (requestURL.startsWith("https://github.com/login/oauth/access_token")) {
 			return Response.json(tokenResponse);
 		}
-		if (requestURL.startsWith("https://api.github.com/user")) {
+		if (requestURL === "https://api.github.com/user/emails") {
+			return Response.json([{ email: "octocat@github.com", primary: true, verified: true }]);
+		}
+		if (requestURL === "https://api.github.com/user") {
 			return Response.json({
 				id: 1,
 				login: "octocat",
@@ -135,6 +138,7 @@ vitest.test("GitHub.getUser()", async () => {
 			name: "The Octocat",
 			username: "octocat",
 			email: "octocat@github.com",
+			emailVerified: true,
 			image: "https://avatars.githubusercontent.com/u/1",
 			// The untouched /user response, so provider-specific fields survive.
 			raw: {
@@ -158,7 +162,8 @@ vitest.test("GitHub.getUser()", async () => {
 			access_token: "token",
 			token_type: "bearer",
 			refresh_token: "refresh",
-			scope: "read:user user:email"
+			// GitHub separates granted scopes with commas.
+			scope: "read:user,user:email"
 		};
 		const viaSaved = await github.getUser(`?code=abc&state=${second.state}`, saved);
 		vitest.expect(viaSaved.id).toBe("1");

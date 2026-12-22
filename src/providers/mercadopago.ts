@@ -7,6 +7,7 @@ import {
 	generateOAuthState,
 	InvalidOAuthCallbackError,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -123,6 +124,10 @@ export class MercadoPago {
 		const firstName = profileString(profile.first_name);
 		const lastName = profileString(profile.last_name);
 		const fullName = [firstName, lastName].filter((part) => part !== null).join(" ");
+		let emailVerified: boolean | null = null;
+		if (typeof profile.status === "object" && profile.status !== null) {
+			emailVerified = profileBoolean((profile.status as Record<string, unknown>).confirmed_email);
+		}
 		let image: string | null = null;
 		if (typeof profile.thumbnail === "object" && profile.thumbnail !== null) {
 			image = profileString((profile.thumbnail as Record<string, unknown>).picture_url);
@@ -132,6 +137,7 @@ export class MercadoPago {
 			name: fullName !== "" ? fullName : profileString(profile.nickname),
 			username: profileString(profile.nickname),
 			email: profileString(profile.email),
+			emailVerified,
 			image,
 			raw: profile,
 			...extractOAuthTokens(tokens)

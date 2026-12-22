@@ -113,3 +113,5 @@ const response = await fetch("https://api.twitch.tv/helix/users", {
 });
 const user = await response.json();
 ```
+
+> `emailVerified` from `getUser()` is always `null`, since Twitch does not say whether the email is verified.

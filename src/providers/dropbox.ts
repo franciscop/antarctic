@@ -4,6 +4,7 @@ import {
 	generateOAuthState,
 	OAuthProviderError,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -100,6 +101,7 @@ export class Dropbox {
 			name,
 			username: null,
 			email: profileString(profile.email),
+			emailVerified: profileBoolean(profile.email_verified),
 			image: profileString(profile.profile_photo_url),
 			raw: profile,
 			...extractOAuthTokens(tokens)

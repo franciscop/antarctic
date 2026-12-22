@@ -4,6 +4,7 @@ import {
 	fetchUserProfile,
 	generateOAuthState,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -115,6 +116,7 @@ export class Atlassian {
 			name: profileString(profile.name) ?? profileString(profile.nickname),
 			username: null,
 			email: profileString(profile.email),
+			emailVerified: profileBoolean(profile.email_verified),
 			image: profileString(profile.picture),
 			raw: profile,
 			...extractOAuthTokens(tokens)

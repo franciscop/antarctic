@@ -86,6 +86,7 @@ vitest.test("Google.getUser() uses PKCE and the ID token", async () => {
 		sub: "12345",
 		name: "Ada Lovelace",
 		email: "ada@example.com",
+		email_verified: true,
 		picture: "https://example.com/ada.jpg",
 		hd: "example.com"
 	};
@@ -112,6 +113,7 @@ vitest.test("Google.getUser() uses PKCE and the ID token", async () => {
 			// Google has no handle.
 			username: null,
 			email: "ada@example.com",
+			emailVerified: true,
 			image: "https://example.com/ada.jpg",
 			// For OIDC providers raw is the decoded ID token claims.
 			raw: claims,
@@ -121,6 +123,26 @@ vitest.test("Google.getUser() uses PKCE and the ID token", async () => {
 		});
 		vitest.expect(user.raw?.hd).toBe("example.com");
 		vitest.expect(sentBody).toContain(`code_verifier=${payload.codeVerifier}`);
+	} finally {
+		fetchSpy.mockRestore();
+	}
+});
+
+vitest.test("Coinbase separates scopes with commas and authenticates revocation", async () => {
+	const coinbase = new arctic.Coinbase("id", "secret", "https://example.com/callback");
+	const url = coinbase.createAuthorizationURL("state", ["wallet:user:read", "wallet:user:email"]);
+	vitest.expect(url.searchParams.get("scope")).toBe("wallet:user:read,wallet:user:email");
+
+	let authorization: string | null = null;
+	const fetchSpy = vitest
+		.spyOn(globalThis, "fetch")
+		.mockImplementation(async (input: Request | string | URL) => {
+			authorization = new Request(input).headers.get("Authorization");
+			return new Response(null, { status: 200 });
+		});
+	try {
+		await coinbase.revokeToken("token");
+		vitest.expect(authorization).toBe("Bearer token");
 	} finally {
 		fetchSpy.mockRestore();
 	}
@@ -147,6 +169,7 @@ vitest.test("every provider's getUser() returns raw and the tokens", async () =>
 		const open = source.indexOf("return {", start);
 		const block = source.slice(open, source.indexOf("\n\t\t};", open));
 		vitest.expect(block, `${file} is missing username`).toMatch(/\busername[:,]/);
+		vitest.expect(block, `${file} is missing emailVerified`).toMatch(/\bemailVerified[:,]/);
 		vitest.expect(block, `${file} is missing raw`).toMatch(/\braw:/);
 		vitest
 			.expect(block, `${file} is missing the tokens`)
@@ -261,3 +284,150 @@ vitest.test.each([
 		fetchSpy.mockRestore();
 	}
 });
+
+vitest.test("Tumblr identifies users by their primary blog's uuid", async () => {
+	const tumblr = new arctic.Tumblr(app);
+	let blogs: object[] = [
+		{ name: "side", uuid: "t:side", primary: false },
+		{ name: "ada", uuid: "t:ada", primary: true }
+	];
+	const fetchSpy = vitest
+		.spyOn(globalThis, "fetch")
+		.mockImplementation(async (input: Request | string | URL) => {
+			if (new Request(input).url.endsWith("/token")) {
+				return Response.json({ access_token: "token", token_type: "bearer" });
+			}
+			return Response.json({ response: { user: { name: "ada", blogs } } });
+		});
+	try {
+		const first = await tumblr.getAuthorizationURL();
+		const user = await tumblr.getUser({ code: "abc", state: first.state }, first);
+		vitest.expect(user.id).toBe("t:ada");
+		vitest.expect(user.username).toBe("ada");
+
+		// Falling back to the username would give the same user two different ids.
+		blogs = [{ name: "ada", primary: true }];
+		const second = await tumblr.getAuthorizationURL();
+		await vitest
+			.expect(tumblr.getUser({ code: "abc", state: second.state }, second))
+			.rejects.toThrow("missing an id");
+	} finally {
+		fetchSpy.mockRestore();
+	}
+});
+
+const email = "ada@example.com";
+const oidc = (verified: unknown) => ({ sub: "1", email, email_verified: verified });
+const listed = (...emails: object[]) => ({ "/user/emails": emails });
+
+// Extra routes are matched by the end of the path, and everything else returns the profile.
+vitest.test.each([
+	["Google", () => new arctic.Google(app), oidc(true), true],
+	["Google unverified", () => new arctic.Google(app), oidc(false), false],
+	["Google without the claim", () => new arctic.Google(app), { sub: "1", email }, null],
+	["Cognito", () => new arctic.AmazonCognito({ ...app, domain: "a.b" }), oidc("true"), true],
+	[
+		"Cognito unverified",
+		() => new arctic.AmazonCognito({ ...app, domain: "a.b" }),
+		oidc("false"),
+		false
+	],
+	["Discord unverified", () => new arctic.Discord(app), { id: "1", email, verified: false }, false],
+	["Zoom", () => new arctic.Zoom(app), { id: "1", email, verified: 1 }, true],
+	["Zoom unverified", () => new arctic.Zoom(app), { id: "1", email, verified: 0 }, false],
+	["Intuit", () => new arctic.Intuit(app), { sub: "1", email, emailVerified: true }, true],
+	["Spotify", () => new arctic.Spotify(app), { id: "1", email }, false],
+	["Twitch", () => new arctic.Twitch(app), { data: [{ id: "1", email }] }, null],
+	[
+		"Kakao",
+		() => new arctic.Kakao(app),
+		{ id: 1, kakao_account: { email, is_email_valid: true, is_email_verified: true } },
+		true
+	],
+	[
+		"Kakao with an email that moved to another account",
+		() => new arctic.Kakao(app),
+		{ id: 1, kakao_account: { email, is_email_valid: false, is_email_verified: true } },
+		false
+	],
+	[
+		"Patreon",
+		() => new arctic.Patreon(app),
+		{ data: { id: "1", attributes: { email, is_email_verified: true } } },
+		true
+	],
+	[
+		"Mercado Libre",
+		() => new arctic.MercadoLibre(app),
+		{ id: 1, email, status: { confirmed_email: true } },
+		true
+	],
+	[
+		"Notion",
+		() => new arctic.Notion(app),
+		{},
+		true,
+		{ "/oauth/token": { owner: { user: { id: "1", person: { email, email_verified: true } } } } }
+	],
+	[
+		"Bitbucket",
+		() => new arctic.Bitbucket(app),
+		{ uuid: "1" },
+		true,
+		{ "/user/emails": { values: [{ email, is_primary: true, is_confirmed: true }] } }
+	],
+	[
+		"Gitea",
+		() => new arctic.Gitea({ ...app, baseURL: "https://gitea.example.com" }),
+		{ id: 1, email },
+		true,
+		listed({ email: "other@example.com", verified: false }, { email, verified: true })
+	],
+	[
+		"GitHub",
+		() => new arctic.GitHub(app),
+		{ id: 1, email },
+		false,
+		listed(
+			{ email: "other@example.com", primary: true, verified: true },
+			{ email, verified: false }
+		)
+	],
+	["GitHub without the emails scope", () => new arctic.GitHub(app), { id: 1, email }, null],
+	[
+		"GitHub preferring a verified address",
+		() => new arctic.GitHub(app),
+		{ id: 1, email: null },
+		true,
+		listed(
+			{ email: "other@example.com", primary: true, verified: false },
+			{ email, verified: true }
+		)
+	]
+] as [string, () => arctic.Google, object, boolean | null, Record<string, object>?][])(
+	"%s emailVerified",
+	async (_name, provider, profile, emailVerified, routes = {}) => {
+		const client = provider();
+		const { state, payload } = await client.getAuthorizationURL();
+		let exchanged = false;
+		const fetchSpy = vitest
+			.spyOn(globalThis, "fetch")
+			.mockImplementation(async (input: Request | string | URL) => {
+				const { pathname } = new URL(new Request(input).url);
+				const route = Object.keys(routes).find((path) => pathname.endsWith(path));
+				const body = route === undefined ? {} : routes[route]!;
+				if (!exchanged) {
+					exchanged = true;
+					return Response.json({ access_token: "token", token_type: "bearer", ...body });
+				}
+				return Response.json(route === undefined ? profile : body);
+			});
+		try {
+			const user = await client.getUser({ code: "abc", state }, { state, payload });
+			vitest.expect(user.email).toBe(email);
+			vitest.expect(user.emailVerified).toBe(emailVerified);
+		} finally {
+			fetchSpy.mockRestore();
+		}
+	}
+);

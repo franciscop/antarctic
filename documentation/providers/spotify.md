@@ -108,3 +108,5 @@ const response = await fetch("https://api.spotify.com/v1/me", {
 });
 const user = await response.json();
 ```
+
+> `emailVerified` from `getUser()` is always `false`, since Spotify does not verify emails.

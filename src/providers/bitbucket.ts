@@ -4,6 +4,7 @@ import {
 	fetchUserProfile,
 	generateOAuthState,
 	parseCallbackQuery,
+	profileBoolean,
 	profileId,
 	profileString,
 	requireAuthConfig,
@@ -86,6 +87,7 @@ export class Bitbucket {
 		const tokens = await this.validateAuthorizationCode(code);
 		const accessToken = tokens.accessToken();
 		const profile = await fetchUserProfile(userEndpoint, accessToken);
+		const email = await fetchPrimaryEmail(accessToken);
 		let image: string | null = null;
 		if (typeof profile.links === "object" && profile.links !== null) {
 			const avatar = (profile.links as Record<string, unknown>).avatar;
@@ -97,7 +99,8 @@ export class Bitbucket {
 			id: profileId(profile.uuid ?? profile.account_id),
 			name: profileString(profile.display_name) ?? profileString(profile.username),
 			username: profileString(profile.username),
-			email: await fetchPrimaryEmail(accessToken),
+			email: email?.email ?? null,
+			emailVerified: email?.verified ?? null,
 			image,
 			raw: profile,
 			...extractOAuthTokens(tokens)
@@ -106,7 +109,9 @@ export class Bitbucket {
 }
 
 // Emails are not in the profile and need the "email" scope on the consumer.
-async function fetchPrimaryEmail(accessToken: string): Promise<string | null> {
+async function fetchPrimaryEmail(
+	accessToken: string
+): Promise<{ email: string; verified: boolean | null } | null> {
 	let data: Record<string, unknown>;
 	try {
 		data = await fetchUserProfile(userEmailsEndpoint, accessToken);
@@ -117,9 +122,12 @@ async function fetchPrimaryEmail(accessToken: string): Promise<string | null> {
 		return null;
 	}
 	const entries = data.values.filter(
-		(entry): entry is { email: string; is_primary?: boolean } =>
+		(entry): entry is { email: string; is_primary?: boolean; is_confirmed?: boolean } =>
 			typeof entry === "object" && entry !== null && typeof entry.email === "string"
 	);
-	const primary = entries.find((entry) => entry.is_primary === true);
-	return primary?.email ?? entries[0]?.email ?? null;
+	const primary = entries.find((entry) => entry.is_primary === true) ?? entries[0];
+	if (primary === undefined) {
+		return null;
+	}
+	return { email: primary.email, verified: profileBoolean(primary.is_confirmed) };
 }

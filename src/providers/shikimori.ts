@@ -21,9 +21,9 @@ import type {
 	SavedOAuthState
 } from "../auth.js";
 
-const authorizationEndpoint = "https://shikimori.one/oauth/authorize";
-const tokenEndpoint = "https://shikimori.one/oauth/token";
-const userEndpoint = "https://shikimori.one/api/users/whoami";
+const authorizationEndpoint = "https://shikimori.io/oauth/authorize";
+const tokenEndpoint = "https://shikimori.io/oauth/token";
+const userEndpoint = "https://shikimori.io/api/users/whoami";
 
 const envPrefix = "SHIKIMORI";
 
@@ -112,6 +112,7 @@ export class Shikimori {
 			name: profileString(profile.nickname),
 			username: profileString(profile.nickname),
 			email: null,
+			emailVerified: null,
 			image: image ?? profileString(profile.avatar),
 			raw: profile,
 			...extractOAuthTokens(tokens)
