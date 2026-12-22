@@ -1,6 +1,6 @@
 {
 	"name": "antarctic",
-	"version": "0.7.0",
+	"version": "0.7.1",
 	"description": "High-level OAuth 2.0 clients for popular providers, forked from Arctic",
 	"homepage": "https://antarcticjs.dev",
 	"repository": "github:franciscop/antarctic",
