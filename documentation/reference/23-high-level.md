@@ -20,15 +20,15 @@ The normalized profile returned by `getUser()`.
 ```ts
 interface OAuthUser {
 	id: string;
-	name?: string | null;
-	username?: string | null;
-	email?: string | null;
-	emailVerified?: boolean | null;
-	image?: string | null;
-	raw?: Record<string, unknown>;
-	accessToken?: string;
-	refreshToken?: string | null;
-	scopes?: string[] | null;
+	name: string | null;
+	username: string | null;
+	email: string | null;
+	emailVerified: boolean | null;
+	image: string | null;
+	raw: Record<string, unknown>;
+	accessToken: string;
+	refreshToken: string | null;
+	scopes: string[] | null;
 }
 ```
 

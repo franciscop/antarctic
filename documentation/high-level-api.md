@@ -83,15 +83,15 @@ The result is the same shape for every provider:
 ```ts
 {
 	id: string;
-	name?: string | null;
-	username?: string | null;
-	email?: string | null;
-	emailVerified?: boolean | null;
-	image?: string | null;
-	raw?: Record<string, unknown>;
-	accessToken?: string;
-	refreshToken?: string | null;
-	scopes?: string[] | null;
+	name: string | null;
+	username: string | null;
+	email: string | null;
+	emailVerified: boolean | null;
+	image: string | null;
+	raw: Record<string, unknown>;
+	accessToken: string;
+	refreshToken: string | null;
+	scopes: string[] | null;
 }
 ```
 
@@ -105,7 +105,7 @@ Fields a provider does not expose are `null`. Reddit and Strava, for example, ne
 
 ```ts
 const user = await github.getUser(request.url, saved);
-user.raw?.company;
+user.raw.company;
 ```
 
 For providers with a user endpoint it is that response. For OIDC providers it is the decoded ID token claims.

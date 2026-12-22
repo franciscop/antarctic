@@ -17,18 +17,18 @@ export {
 
 export interface OAuthUser {
 	id: string;
-	name?: string | null;
+	name: string | null;
 	// The provider's handle, as distinct from the display name.
-	username?: string | null;
-	email?: string | null;
+	username: string | null;
+	email: string | null;
 	// null when the provider does not say.
-	emailVerified?: boolean | null;
-	image?: string | null;
+	emailVerified: boolean | null;
+	image: string | null;
 	// The provider's own profile payload, untouched.
-	raw?: Record<string, unknown>;
-	accessToken?: string;
-	refreshToken?: string | null;
-	scopes?: string[] | null;
+	raw: Record<string, unknown>;
+	accessToken: string;
+	refreshToken: string | null;
+	scopes: string[] | null;
 }
 
 export interface ProviderOptions {

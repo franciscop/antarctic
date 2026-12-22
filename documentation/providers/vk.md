@@ -4,6 +4,8 @@ OAuth 2.0 provider for VK.
 
 Also see the [OAuth 2.0](/low-level-api#without-pkce) guide.
 
+> This provider uses the classic VK flow at `oauth.vk.com`. Apps registered with VK ID (`id.vk.com`) use a different flow, which is not supported.
+
 ### Initialization
 
 ```ts
