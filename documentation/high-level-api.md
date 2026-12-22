@@ -1,8 +1,34 @@
 # High-level API
 
-Every provider except Synology exposes two methods that cover the whole authorization code flow: `getAuthorizationURL()` and `getUser()`. They generate and validate `state`, handle PKCE where the provider supports it, exchange the code, and return a normalized user.
+Every provider exposes two methods for the authorization flow: `getAuthorizationURL()` and `getUser()`. They generate and validate `state` (a `String`), handle PKCE where the provider supports it, exchange the code, and return a normalized user.
 
-They require the options form of the constructor. Every option can come from the environment, so the object itself is optional:
+A full login takes two routes:
+
+```ts
+import * as auth from "antarctic";
+
+const github = new auth.GitHub();
+
+// GET /login: send the user to GitHub
+async function login() {
+	const { url, state, payload } = await github.getAuthorizationURL();
+	setCookie("oauth", JSON.stringify({ state, payload }), { httpOnly: true, maxAge: 600 });
+	return Response.redirect(url);
+}
+
+// GET /callback: GitHub sends the user back here
+async function callback(request) {
+	const saved = JSON.parse(getCookie("oauth"));
+	deleteCookie("oauth");
+	const user = await github.getUser(request.url, saved);
+	// Log the user in with your own session, using user.id
+	return Response.redirect(new URL("/", request.url));
+}
+```
+
+`setCookie()`, `getCookie()`, and `deleteCookie()` stand for whatever your framework provides. Antarctic keeps nothing between the two steps. You hold on to the `state` and `payload` from the first call and hand them back to the second, usually in a signed, `httpOnly` cookie.
+
+Both methods require the options form of the constructor. Every option can come from the environment, so the object itself is optional:
 
 ```ts
 import * as auth from "antarctic";
@@ -12,8 +38,6 @@ const custom = new auth.GitHub({ scopes: ["read:user", "user:email"] });
 ```
 
 Apple is the exception: its `pkcs8PrivateKey` has no environment variable, so it always takes an options object.
-
-Antarctic keeps nothing between the two steps. You hold on to the `state` and `payload` from the first call and hand them back to the second, usually in a signed, `httpOnly` cookie.
 
 ## Authorization
 
