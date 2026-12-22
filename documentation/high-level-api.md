@@ -154,10 +154,27 @@ AniList, Bitbucket, MercadoLibre, MercadoPago, MyAnimeList, Naver, Notion, Shiki
 
 ## Errors
 
-- `OAuthConfigurationError`: a required option is missing, or a high-level method was called on a provider built with the positional constructor.
+Every error extends `OAuthError`, so one check catches them all. `error.name` says which one it is, and `error.code` is the provider's own error code, or `null` when it did not send one. When the user cancels the login, most providers send `access_denied`:
+
+```ts
+try {
+	const user = await github.getUser(request.url, saved);
+	// ...
+} catch (error) {
+	if (!(error instanceof auth.OAuthError)) throw error;
+	if (error.code === "access_denied") return Response.redirect(new URL("/login", request.url));
+	console.error(error.name, error.message);
+	return Response.redirect(new URL("/login?error=oauth", request.url));
+}
+```
+
+- `OAuthConfigurationError`: a required option is missing or invalid, or a high-level method was called on a provider built with the positional constructor.
 - `InvalidOAuthCallbackError`: the callback query has no `code` or `state`, or the saved `payload` has no PKCE verifier for a provider that needs one.
 - `InvalidOAuthStateError`: the saved `state` does not match the one in the callback query.
-- `OAuthProviderError`: the provider returned an error or an unusable profile response.
+- `OAuthProviderError`: the provider returned an error in the callback, or a token or profile that cannot be used. `status` holds the HTTP status of a failed profile request.
+- `OAuth2RequestError`: the provider rejected the code or the credentials, usually because the code expired or was already used.
+- `ArcticFetchError`: the token request could not be sent. `cause` holds the original error.
+- `UnexpectedResponseError` and `UnexpectedErrorResponseBodyError`: the provider answered the token request with something that is not OAuth 2.0.
 
 Secrets, tokens, and PKCE verifiers are never included in error messages.
 

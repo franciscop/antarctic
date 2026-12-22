@@ -72,6 +72,7 @@ export {
 	UnexpectedResponseError
 } from "./request.js";
 export { decodeIdToken } from "./oidc.js";
+export { OAuthError } from "./errors.js";
 
 export {
 	InvalidOAuthCallbackError,

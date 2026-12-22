@@ -5,6 +5,7 @@ import { decodeIdToken } from "../oidc.js";
 import {
 	extractOAuthTokens,
 	generateOAuthState,
+	OAuthConfigurationError,
 	parseCallbackQuery,
 	profileBoolean,
 	profileId,
@@ -134,16 +135,21 @@ export class Apple {
 	}
 
 	private async createClientSecret(): Promise<string> {
-		const privateKey = await crypto.subtle.importKey(
-			"pkcs8",
-			this.pkcs8PrivateKey as Uint8Array<ArrayBuffer>,
-			{
-				name: "ECDSA",
-				namedCurve: "P-256"
-			},
-			false,
-			["sign"]
-		);
+		let privateKey: CryptoKey;
+		try {
+			privateKey = await crypto.subtle.importKey(
+				"pkcs8",
+				this.pkcs8PrivateKey as Uint8Array<ArrayBuffer>,
+				{
+					name: "ECDSA",
+					namedCurve: "P-256"
+				},
+				false,
+				["sign"]
+			);
+		} catch (cause) {
+			throw new OAuthConfigurationError("Invalid 'pkcs8PrivateKey'", { cause });
+		}
 		const now = Math.floor(Date.now() / 1000);
 		const headerJSON = JSON.stringify({
 			typ: "JWT",

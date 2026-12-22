@@ -1,6 +1,6 @@
 ## UnexpectedErrorResponseBodyError
 
-Extends `Error`.
+Extends [`OAuthError`](/reference#oautherror).
 
 Indicates an unexpected error response JSON body.
 

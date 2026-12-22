@@ -1,4 +1,5 @@
 import { encodeBase64urlNoPadding } from "./encoding.js";
+import { OAuthProviderError } from "./errors.js";
 
 export class OAuth2Tokens {
 	public data: object;
@@ -11,21 +12,21 @@ export class OAuth2Tokens {
 		if ("token_type" in this.data && typeof this.data.token_type === "string") {
 			return this.data.token_type;
 		}
-		throw new Error("Missing or invalid 'token_type' field");
+		throw new OAuthProviderError("Missing or invalid 'token_type' field");
 	}
 
 	public accessToken(): string {
 		if ("access_token" in this.data && typeof this.data.access_token === "string") {
 			return this.data.access_token;
 		}
-		throw new Error("Missing or invalid 'access_token' field");
+		throw new OAuthProviderError("Missing or invalid 'access_token' field");
 	}
 
 	public accessTokenExpiresInSeconds(): number {
 		if ("expires_in" in this.data && typeof this.data.expires_in === "number") {
 			return this.data.expires_in;
 		}
-		throw new Error("Missing or invalid 'expires_in' field");
+		throw new OAuthProviderError("Missing or invalid 'expires_in' field");
 	}
 
 	public accessTokenExpiresAt(): Date {
@@ -40,7 +41,7 @@ export class OAuth2Tokens {
 		if ("refresh_token" in this.data && typeof this.data.refresh_token === "string") {
 			return this.data.refresh_token;
 		}
-		throw new Error("Missing or invalid 'refresh_token' field");
+		throw new OAuthProviderError("Missing or invalid 'refresh_token' field");
 	}
 
 	public hasScopes(): boolean {
@@ -60,14 +61,14 @@ export class OAuth2Tokens {
 				return this.data.scope.filter((scope) => typeof scope === "string");
 			}
 		}
-		throw new Error("Missing or invalid 'scope' field");
+		throw new OAuthProviderError("Missing or invalid 'scope' field");
 	}
 
 	public idToken(): string {
 		if ("id_token" in this.data && typeof this.data.id_token === "string") {
 			return this.data.id_token;
 		}
-		throw new Error("Missing or invalid field 'id_token'");
+		throw new OAuthProviderError("Missing or invalid field 'id_token'");
 	}
 }
 

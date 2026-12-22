@@ -110,20 +110,27 @@ async function fetchViewer(accessToken: string): Promise<Record<string, unknown>
 			},
 			body: JSON.stringify({ query: "query { Viewer { id name avatar { large } } }" })
 		});
-	} catch {
-		throw new OAuthProviderError("Failed to fetch user profile");
+	} catch (cause) {
+		throw new OAuthProviderError("Failed to fetch user profile", null, { cause });
 	}
 	if (!response.ok) {
 		if (response.body !== null) {
 			await response.body.cancel();
 		}
-		throw new OAuthProviderError(`User profile request failed with status ${response.status}`);
+		throw new OAuthProviderError(
+			`User profile request failed with status ${response.status}`,
+			null,
+			{ status: response.status }
+		);
 	}
 	let data: unknown;
 	try {
 		data = await response.json();
-	} catch {
-		throw new OAuthProviderError("User profile response was not valid JSON");
+	} catch (cause) {
+		throw new OAuthProviderError("User profile response was not valid JSON", null, {
+			status: response.status,
+			cause
+		});
 	}
 	const viewer = (data as { data?: { Viewer?: unknown } } | null)?.data?.Viewer;
 	if (typeof viewer !== "object" || viewer === null) {

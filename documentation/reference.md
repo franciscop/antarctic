@@ -8,6 +8,7 @@
 - [`OAuth2RequestError`](/reference#oauth2requesterror)
 - [`UnexpectedResponseError`](/reference#unexpectedresponseerror)
 - [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror)
+- [`OAuthError`](/reference#oautherror)
 - [`OAuthConfigurationError`](/reference#oauthconfigurationerror)
 - [`InvalidOAuthCallbackError`](/reference#invalidoauthcallbackerror)
 - [`InvalidOAuthStateError`](/reference#invalidoauthstateerror)

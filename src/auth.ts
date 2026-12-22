@@ -1,6 +1,19 @@
+import {
+	InvalidOAuthCallbackError,
+	InvalidOAuthStateError,
+	OAuthConfigurationError,
+	OAuthProviderError
+} from "./errors.js";
 import { generateCodeVerifier, generateState } from "./oauth2.js";
 
 import type { OAuth2Tokens } from "./oauth2.js";
+
+export {
+	InvalidOAuthCallbackError,
+	InvalidOAuthStateError,
+	OAuthConfigurationError,
+	OAuthProviderError
+};
 
 export interface OAuthUser {
 	id: string;
@@ -23,25 +36,6 @@ export interface ProviderOptions {
 	clientSecret?: string;
 	redirectURI?: string;
 	scopes?: string[];
-}
-
-export class OAuthConfigurationError extends Error {}
-
-export class InvalidOAuthCallbackError extends Error {}
-
-export class InvalidOAuthStateError extends Error {
-	constructor() {
-		super("OAuth state does not match the saved state");
-	}
-}
-
-export class OAuthProviderError extends Error {
-	public code: string | null;
-
-	constructor(message: string, code?: string | null) {
-		super(message);
-		this.code = code ?? null;
-	}
 }
 
 export interface AuthConfig {
@@ -185,7 +179,11 @@ export function parseCallbackQuery(query: OAuthCallbackQuery): { code: string; s
 	let params: URLSearchParams;
 	if (typeof query === "string") {
 		if (query.startsWith("http://") || query.startsWith("https://")) {
-			params = new URL(query).searchParams;
+			try {
+				params = new URL(query).searchParams;
+			} catch (cause) {
+				throw new InvalidOAuthCallbackError("Invalid callback URL", { cause });
+			}
 		} else {
 			params = new URLSearchParams(query.startsWith("?") ? query.slice(1) : query);
 		}
@@ -246,20 +244,27 @@ export async function fetchUserProfile(
 	let response: Response;
 	try {
 		response = await fetch(request);
-	} catch {
-		throw new OAuthProviderError("Failed to fetch user profile");
+	} catch (cause) {
+		throw new OAuthProviderError("Failed to fetch user profile", null, { cause });
 	}
 	if (!response.ok) {
 		if (response.body !== null) {
 			await response.body.cancel();
 		}
-		throw new OAuthProviderError(`User profile request failed with status ${response.status}`);
+		throw new OAuthProviderError(
+			`User profile request failed with status ${response.status}`,
+			null,
+			{ status: response.status }
+		);
 	}
 	let data: unknown;
 	try {
 		data = await response.json();
-	} catch {
-		throw new OAuthProviderError("User profile response was not valid JSON");
+	} catch (cause) {
+		throw new OAuthProviderError("User profile response was not valid JSON", null, {
+			status: response.status,
+			cause
+		});
 	}
 	if (typeof data !== "object" || data === null) {
 		throw new OAuthProviderError("Unexpected user profile response body");

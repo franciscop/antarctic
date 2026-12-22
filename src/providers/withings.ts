@@ -9,6 +9,7 @@ import { OAuth2Tokens } from "../oauth2.js";
 import {
 	extractOAuthTokens,
 	generateOAuthState,
+	OAuthProviderError,
 	parseCallbackQuery,
 	profileId,
 	requireAuthConfig,
@@ -158,7 +159,7 @@ async function sendTokenRequest(request: Request): Promise<OAuth2Tokens> {
 
 	// Withings returns `{"status": 0, "body": {...}}`.
 	if (!("body" in data) || typeof data.body !== "object" || data.body === null) {
-		throw new Error("Missing or invalid 'body' field");
+		throw new OAuthProviderError("Missing or invalid 'body' field");
 	}
 	const tokens = new OAuth2Tokens(data.body);
 	return tokens;

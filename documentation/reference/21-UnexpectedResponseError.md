@@ -1,6 +1,6 @@
 ## UnexpectedResponseError
 
-Extends `Error`.
+Extends [`OAuthError`](/reference#oautherror).
 
 Indicates an unexpected response status or unexpected response body content type.
 

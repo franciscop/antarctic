@@ -56,25 +56,44 @@ interface AuthorizationRequest {
 
 `payload` holds whatever `getUser()` needs later, such as the PKCE verifier, and is often empty. Treat it as opaque. Keep both until the callback and pass them to `getUser()` as `{ state, payload }`.
 
+## OAuthError
+
+The parent of every error Antarctic throws. Extends `Error`.
+
+```ts
+const error: OAuthError;
+error.name; // string, such as "InvalidOAuthStateError"
+error.code; // string | null, the provider's error code when it sent one
+```
+
 ## OAuthConfigurationError
 
-Thrown when a required option is missing, or when `getAuthorizationURL()` or `getUser()` is called on a provider built with the positional constructor.
+Extends [`OAuthError`](/reference#oautherror).
+
+Thrown when a required option is missing or invalid, or when `getAuthorizationURL()` or `getUser()` is called on a provider built with the positional constructor.
 
 ## InvalidOAuthCallbackError
+
+Extends [`OAuthError`](/reference#oautherror).
 
 Thrown when the callback query has no `code` or `state`, or when the saved `payload` has no PKCE verifier for a provider that needs one.
 
 ## InvalidOAuthStateError
 
+Extends [`OAuthError`](/reference#oautherror).
+
 Thrown when the saved `state` does not match the one in the callback query.
 
 ## OAuthProviderError
 
-Thrown when the provider returns an error in the callback query, or when its profile response cannot be used.
+Extends [`OAuthError`](/reference#oautherror).
+
+Thrown when the provider returns an error in the callback query, or when its tokens or profile cannot be used.
 
 ```ts
 const error: OAuthProviderError;
 error.code; // string | null, the provider's error code when it sent one
+error.status; // number | null, the HTTP status of a failed profile request
 ```
 
 Secrets, tokens, and PKCE verifiers are never included in any of these messages.

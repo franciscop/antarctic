@@ -1,4 +1,5 @@
 import { encodeBase64 } from "./encoding.js";
+import { OAuthError } from "./errors.js";
 import { OAuth2Tokens } from "./oauth2.js";
 import { trimLeft, trimRight } from "./utils.js";
 
@@ -149,7 +150,11 @@ export function createOAuth2RequestError(result: object): OAuth2RequestError {
 	return error;
 }
 
-export class ArcticFetchError extends Error {
+export class ArcticFetchError extends OAuthError {
+	static {
+		this.prototype.name = "ArcticFetchError";
+	}
+
 	constructor(cause: unknown) {
 		super("Failed to send request", {
 			cause
@@ -157,22 +162,29 @@ export class ArcticFetchError extends Error {
 	}
 }
 
-export class OAuth2RequestError extends Error {
-	public code: string;
+export class OAuth2RequestError extends OAuthError {
+	static {
+		this.prototype.name = "OAuth2RequestError";
+	}
+
+	declare public code: string;
 	public description: string | null;
 	public uri: string | null;
 	public state: string | null;
 
 	constructor(code: string, description: string | null, uri: string | null, state: string | null) {
-		super(`OAuth request error: ${code}`);
-		this.code = code;
+		super(`OAuth request error: ${code}`, { code });
 		this.description = description;
 		this.uri = uri;
 		this.state = state;
 	}
 }
 
-export class UnexpectedResponseError extends Error {
+export class UnexpectedResponseError extends OAuthError {
+	static {
+		this.prototype.name = "UnexpectedResponseError";
+	}
+
 	public status: number;
 
 	constructor(responseStatus: number) {
@@ -181,7 +193,11 @@ export class UnexpectedResponseError extends Error {
 	}
 }
 
-export class UnexpectedErrorResponseBodyError extends Error {
+export class UnexpectedErrorResponseBodyError extends OAuthError {
+	static {
+		this.prototype.name = "UnexpectedErrorResponseBodyError";
+	}
+
 	public status: number;
 	public data: unknown;
 

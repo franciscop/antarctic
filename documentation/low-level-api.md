@@ -147,7 +147,7 @@ try {
 
 ## Tokens
 
-`OAuth2Tokens` parses the token response lazily. `accessToken()`, for example, returns the `access_token` field and throws a parse `Error` if the provider did not send it. Each provider's page lists what it returns.
+`OAuth2Tokens` parses the token response lazily. `accessToken()`, for example, returns the `access_token` field and throws an [`OAuthProviderError`](/reference#oauthprovidererror) if the provider did not send it. Each provider's page lists what it returns.
 
 ```ts
 const accessToken = tokens.accessToken();
