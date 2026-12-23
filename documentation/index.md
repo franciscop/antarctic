@@ -58,8 +58,6 @@ Antarctic handles OAuth, PKCE, state, the provider APIs, and normalized identity
 
 ## Credits
 
-Antarctic is a fork of [Arctic](https://github.com/pilcrowonpaper/arctic), created and maintained by [pilcrowOnPaper](https://github.com/pilcrowOnPaper). The OAuth 2.0 clients, the provider implementations, and the reference documentation are their work. Antarctic adds `getAuthorizationURL()`, `getUser()`, and the option resolution around them.
+Antarctic is a fork of [Arctic](https://github.com/pilcrowonpaper/arctic), created by [pilcrowOnPaper](https://github.com/pilcrowOnPaper). The OAuth 2.0 clients, the provider implementations, and the reference documentation are their work. Antarctic adds `getAuthorizationURL()`, `getUser()`, and the option resolution around them.
 
 Arctic is MIT licensed. Antarctic keeps that license and the original copyright notice, and adds its own for the new work.
-
-If you only need the OAuth 2.0 clients without the high level layer, use [Arctic](https://arcticjs.dev) directly. Provider issues that are not specific to Antarctic's additions are best reported upstream, where they benefit everyone.

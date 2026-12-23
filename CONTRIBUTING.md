@@ -18,8 +18,6 @@ We are open to most contributions, but please open a new issue before creating a
 
 PRs for changes to the library source code should be made against the `master` branch.
 
-Provider fixes that are not specific to Antarctic's high level layer are usually better sent to [Arctic](https://github.com/pilcrowonpaper/arctic), where they benefit everyone. Antarctic tracks it.
-
 ### Set up
 
 ```

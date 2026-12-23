@@ -4,7 +4,7 @@ Antarctic is a fork of [Arctic](https://arcticjs.dev) by [pilcrowOnPaper](https:
 
 Read the documentation at [antarcticjs.dev](https://antarcticjs.dev).
 
-All of the OAuth 2.0 clients and provider coverage are Arctic's work. If you only need those, use [Arctic](https://arcticjs.dev) directly. See [credits](#credits).
+All of the OAuth 2.0 clients and provider coverage are Arctic's work. See [credits](#credits).
 
 ```
 npm install antarctic
@@ -186,11 +186,9 @@ const user = await google.getUser(request.url, JSON.parse(getCookie("oauth")));
 
 ## Credits
 
-Antarctic is a fork of [Arctic](https://github.com/pilcrowonpaper/arctic), created and maintained by [pilcrowOnPaper](https://github.com/pilcrowOnPaper). The OAuth 2.0 clients, the provider implementations, the docs those pages grew from, and the design that makes all of it consistent are their work. Antarctic adds one layer on top: `getAuthorizationURL()`, `getUser()`, and the option resolution around them.
+Antarctic is a fork of [Arctic](https://github.com/pilcrowonpaper/arctic), created by [pilcrowOnPaper](https://github.com/pilcrowOnPaper). The OAuth 2.0 clients, the provider implementations, the docs those pages grew from, and the design that makes all of it consistent are their work. Antarctic adds one layer on top: `getAuthorizationURL()`, `getUser()`, and the option resolution around them.
 
 Arctic is MIT licensed. Antarctic keeps that license and the original copyright notice, and adds its own for the new work. See [LICENSE](./LICENSE).
-
-If you only need the OAuth 2.0 clients without the high level layer, use [Arctic](https://arcticjs.dev) directly. Please report provider issues that are not specific to Antarctic's additions upstream, where they benefit everyone.
 
 ## Semver
 
