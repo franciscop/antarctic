@@ -111,19 +111,24 @@ export class Twitter {
 		}
 		const tokens = await this.validateAuthorizationCode(code, stored.codeVerifier);
 		const url = new URL(userEndpoint);
-		url.searchParams.set("user.fields", "profile_image_url");
+		const fields = ["profile_image_url"];
+		if (tokens.hasScopes() && tokens.scopes().includes("users.email")) {
+			fields.push("confirmed_email");
+		}
+		url.searchParams.set("user.fields", fields.join(","));
 		const profile = await fetchUserProfile(url, tokens.accessToken());
 		let user: Record<string, unknown> = {};
 		if (typeof profile.data === "object" && profile.data !== null) {
 			user = profile.data as Record<string, unknown>;
 		}
-		// The Twitter API does not expose an email address.
+		const email = profileString(user.confirmed_email);
 		return {
 			id: profileId(user.id),
 			name: profileString(user.name) ?? profileString(user.username),
 			username: profileString(user.username),
-			email: null,
-			emailVerified: null,
+			email,
+			// Twitter only returns an email the user has confirmed.
+			emailVerified: email === null ? null : true,
 			image: profileString(user.profile_image_url),
 			raw: user,
 			...extractOAuthTokens(tokens)

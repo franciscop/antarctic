@@ -27,6 +27,7 @@ interface OAuthUser {
 	image: string | null;
 	raw: Record<string, unknown>;
 	accessToken: string;
+	accessTokenExpiresAt: Date | null;
 	refreshToken: string | null;
 	scopes: string[] | null;
 }
@@ -40,7 +41,7 @@ Fields the provider does not expose are `null`.
 
 `raw` is the provider's own payload, so you can read fields the normalized shape does not model. It is the profile response for providers with a user endpoint, and the decoded ID token claims for OIDC providers.
 
-`accessToken` lets you call the provider's API as the user. `refreshToken` and `scopes` are `null` when the provider did not return them.
+`accessToken` lets you call the provider's API as the user. `accessTokenExpiresAt`, `refreshToken`, and `scopes` are `null` when the provider did not return them.
 
 ## AuthorizationRequest
 

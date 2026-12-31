@@ -1,4 +1,9 @@
-import { createOAuth2Request, sendTokenRequest } from "../request.js";
+import {
+	createOAuth2Request,
+	OAuth2RequestError,
+	sendTokenRequest,
+	UnexpectedErrorResponseBodyError
+} from "../request.js";
 import {
 	extractOAuthTokens,
 	fetchUserProfile,
@@ -79,8 +84,11 @@ export class Facebook {
 		body.set("client_id", this.clientId);
 		body.set("client_secret", this.clientSecret);
 		const request = createOAuth2Request(tokenEndpoint, body);
-		const tokens = await sendTokenRequest(request);
-		return tokens;
+		try {
+			return await sendTokenRequest(request);
+		} catch (e) {
+			throw parseFacebookError(e) ?? e;
+		}
 	}
 
 	public async getAuthorizationURL(scopes?: string[]): Promise<AuthorizationRequest> {
@@ -117,4 +125,16 @@ export class Facebook {
 			...extractOAuthTokens(tokens)
 		};
 	}
+}
+
+// Facebook sends `{"error": {"message", "type", "code"}}` instead of the RFC's error response.
+function parseFacebookError(e: unknown): OAuth2RequestError | null {
+	if (!(e instanceof UnexpectedErrorResponseBodyError)) {
+		return null;
+	}
+	const error = (e.data as { error?: Record<string, unknown> } | null)?.error;
+	if (typeof error !== "object" || error === null || typeof error.code !== "number") {
+		return null;
+	}
+	return new OAuth2RequestError(error.code.toString(), profileString(error.message), null, null);
 }

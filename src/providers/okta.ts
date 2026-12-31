@@ -1,5 +1,4 @@
 import { CodeChallengeMethod, OAuth2Client } from "../client.js";
-import { decodeIdToken } from "../oidc.js";
 import {
 	extractOAuthTokens,
 	fetchUserProfile,
@@ -151,12 +150,8 @@ export class Okta {
 			throw new InvalidOAuthCallbackError("Missing PKCE code verifier for OAuth state");
 		}
 		const tokens = await this.validateAuthorizationCode(code, stored.codeVerifier);
-		let claims: Record<string, unknown>;
-		if ("id_token" in (tokens.data as object)) {
-			claims = decodeIdToken(tokens.idToken()) as Record<string, unknown>;
-		} else {
-			claims = await fetchUserProfile(this.userinfoEndpoint, tokens.accessToken());
-		}
+		// Okta leaves profile claims out of the id_token when it also returns an access token.
+		const claims = await fetchUserProfile(this.userinfoEndpoint, tokens.accessToken());
 		return {
 			id: profileId(claims.sub),
 			name: profileString(claims.name),

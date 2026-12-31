@@ -159,6 +159,7 @@ vitest.test("GitHub.getUser()", async () => {
 			},
 			accessToken: "token",
 			// The provider returned neither, so these are null rather than throwing.
+			accessTokenExpiresAt: null,
 			refreshToken: null,
 			scopes: null
 		});

@@ -18,7 +18,11 @@ function constructor(data: object): this;
 - [`accessTokenExpiresAt()`](/reference#oauth2tokensaccesstokenexpiresat)
 - [`accessTokenExpiresInSeconds()`](/reference#oauth2tokensaccesstokenexpiresinseconds)
 - [`hasRefreshToken()`](/reference#oauth2tokenshasrefreshtoken)
+- [`hasScopes()`](/reference#oauth2tokenshasscopes)
+- [`idToken()`](/reference#oauth2tokensidtoken)
 - [`refreshToken()`](/reference#oauth2tokensrefreshtoken)
+- [`scopes()`](/reference#oauth2tokensscopes)
+- [`tokenType()`](/reference#oauth2tokenstokentype)
 
 ### Properties
 

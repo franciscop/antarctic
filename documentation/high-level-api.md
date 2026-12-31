@@ -92,6 +92,7 @@ The result is the same shape for every provider:
 	image: string | null;
 	raw: Record<string, unknown>;
 	accessToken: string;
+	accessTokenExpiresAt: Date | null;
 	refreshToken: string | null;
 	scopes: string[] | null;
 }
@@ -112,7 +113,7 @@ user.raw.company;
 
 For providers with a user endpoint it is that response. For OIDC providers it is the decoded ID token claims.
 
-`accessToken` is what makes the granted scopes usable, so you can call the provider's API as the user without running the flow again. `refreshToken` and `scopes` are `null` when the provider did not return them, which is the common case unless you asked for offline access:
+`accessToken` is what makes the granted scopes usable, so you can call the provider's API as the user without running the flow again. `accessTokenExpiresAt` is when it stops working, or `null` when the provider does not say. `refreshToken` and `scopes` are also `null` when the provider did not return them, and many providers only send a refresh token when you ask for offline access:
 
 ```ts
 const user = await github.getUser(request.url, saved);

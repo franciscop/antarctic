@@ -53,13 +53,15 @@ try {
 
 ### Get user profile
 
+Etsy's API needs both the keystring (client ID) and the shared secret (client secret) in the `X-Api-Key` header. `getUser()` sends them for you, so the high-level API requires the `clientSecret` option.
+
 Add the `shops_r` and `email_r` scope. First use the [`getMe` endpoint](https://developer.etsy.com/documentation/reference#operation/getMe) to get the user's ID.
 
 ```ts
 const tokens = await etsy.validateAuthorizationCode(code, codeVerifier);
 const response = await fetch("https://openapi.etsy.com/v3/application/users/me", {
 	headers: {
-		"X-Api-Key": clientId,
+		"X-Api-Key": `${clientId}:${clientSecret}`,
 		Authorization: `Bearer ${tokens.accessToken()}`
 	}
 });
@@ -72,7 +74,7 @@ Then use the [`getUser` endpoint](https://developer.etsy.com/documentation/refer
 ```ts
 const response = await fetch(`https://openapi.etsy.com/v3/application/users/${userId}`, {
 	headers: {
-		"X-Api-Key": clientId,
+		"X-Api-Key": `${clientId}:${clientSecret}`,
 		Authorization: `Bearer ${tokens.accessToken()}`
 	}
 });

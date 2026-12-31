@@ -10,7 +10,8 @@ import {
 	profileString,
 	requireAuthConfig,
 	resolveAuthConfig,
-	resolveOAuthState
+	resolveOAuthState,
+	resolveProviderOption
 } from "../auth.js";
 
 import { createS256CodeChallenge, type OAuth2Tokens } from "../oauth2.js";
@@ -29,13 +30,20 @@ const profileEndpoint = "https://api.workos.com/sso/profile";
 
 const envPrefix = "WORKOS";
 
-export interface WorkOSOptions extends ProviderOptions {}
+export interface WorkOSOptions extends ProviderOptions {
+	connection?: string;
+	organization?: string;
+	provider?: string;
+}
 
 export class WorkOS {
 	private clientId: string;
 	private clientSecret: string | null;
 	private redirectURI: string;
 	private auth: AuthConfig | null = null;
+	private connection: string | null = null;
+	private organization: string | null = null;
+	private provider: string | null = null;
 
 	constructor(options?: WorkOSOptions);
 	constructor(clientId: string, clientSecret: string | null, redirectURI: string);
@@ -49,6 +57,10 @@ export class WorkOS {
 			this.clientId = this.auth.clientId;
 			this.clientSecret = this.auth.clientSecret;
 			this.redirectURI = this.auth.redirectURI ?? "";
+			const { connection, organization, provider } = clientIdOrOptions;
+			this.connection = resolveProviderOption(connection, envPrefix, "CONNECTION");
+			this.organization = resolveProviderOption(organization, envPrefix, "ORGANIZATION");
+			this.provider = resolveProviderOption(provider, envPrefix, "PROVIDER");
 		} else {
 			this.clientId = clientIdOrOptions;
 			this.clientSecret = clientSecret ?? null;
@@ -90,11 +102,21 @@ export class WorkOS {
 		return tokens;
 	}
 
-	public async getAuthorizationURL(): Promise<AuthorizationRequest> {
+	// Scopes are defined in the application settings, so the argument is ignored.
+	public async getAuthorizationURL(_scopes?: string[]): Promise<AuthorizationRequest> {
 		requireAuthConfig(this.auth);
 		const state = generateOAuthState();
 		const codeVerifier = generateOAuthCodeVerifier();
 		const url = await this.createAuthorizationURL(state, codeVerifier);
+		if (this.connection !== null) {
+			url.searchParams.set("connection", this.connection);
+		}
+		if (this.organization !== null) {
+			url.searchParams.set("organization", this.organization);
+		}
+		if (this.provider !== null) {
+			url.searchParams.set("provider", this.provider);
+		}
 		const payload = { codeVerifier };
 		return { url, state, payload };
 	}

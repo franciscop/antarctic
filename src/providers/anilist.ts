@@ -65,7 +65,8 @@ export class AniList {
 		return tokens;
 	}
 
-	public async getAuthorizationURL(): Promise<AuthorizationRequest> {
+	// Scopes are defined in the application settings, so the argument is ignored.
+	public async getAuthorizationURL(_scopes?: string[]): Promise<AuthorizationRequest> {
 		requireAuthConfig(this.auth);
 		const state = generateOAuthState();
 		const url = this.createAuthorizationURL(state);

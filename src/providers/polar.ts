@@ -115,6 +115,10 @@ export class Polar {
 	public async revokeToken(token: string): Promise<void> {
 		const body = new URLSearchParams();
 		body.set("token", token);
+		body.set("client_id", this.clientId);
+		if (this.clientSecret !== null) {
+			body.set("client_secret", this.clientSecret);
+		}
 		const request = createOAuth2Request(tokenRevocationEndpoint, body);
 		await sendTokenRevocationRequest(request);
 	}

@@ -118,6 +118,7 @@ vitest.test("Google.getUser() uses PKCE and the ID token", async () => {
 			// For OIDC providers raw is the decoded ID token claims.
 			raw: claims,
 			accessToken: "token",
+			accessTokenExpiresAt: null,
 			refreshToken: null,
 			scopes: ["openid", "profile", "email"]
 		});

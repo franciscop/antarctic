@@ -42,7 +42,10 @@ export class Etsy {
 	constructor(clientId: string, redirectURI: string);
 	constructor(clientIdOrOptions: string | EtsyOptions = {}, redirectURI?: string) {
 		if (typeof clientIdOrOptions === "object") {
-			this.auth = resolveAuthConfig(envPrefix, clientIdOrOptions, { redirectURI: true });
+			this.auth = resolveAuthConfig(envPrefix, clientIdOrOptions, {
+				clientSecret: true,
+				redirectURI: true
+			});
 			this.client = new OAuth2Client(this.auth.clientId, null, this.auth.redirectURI);
 		} else {
 			this.client = new OAuth2Client(clientIdOrOptions, null, redirectURI ?? null);
@@ -99,8 +102,8 @@ export class Etsy {
 		}
 		const tokens = await this.validateAuthorizationCode(code, stored.codeVerifier);
 		const accessToken = tokens.accessToken();
-		// Etsy requires the app keystring as an API key header on every request.
-		const headers = { "x-api-key": auth.clientId };
+		// Etsy requires the keystring and shared secret on every API request.
+		const headers = { "x-api-key": `${auth.clientId}:${auth.clientSecret}` };
 		const me = await fetchUserProfile(meEndpoint, accessToken, headers);
 		const userId = profileId(me.user_id);
 		const profile = await fetchUserProfile(`${userEndpoint}/${userId}`, accessToken, headers);

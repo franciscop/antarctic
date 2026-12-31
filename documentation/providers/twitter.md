@@ -22,7 +22,7 @@ import * as antarctic from "antarctic";
 
 const state = antarctic.generateState();
 const codeVerifier = antarctic.generateCodeVerifier();
-const scopes = ["users.read", "tweet.read"];
+const scopes = ["users.read", "tweet.read", "users.email"];
 const url = await twitter.createAuthorizationURL(state, codeVerifier, scopes);
 ```
 
@@ -54,21 +54,23 @@ try {
 
 ### Get user profile
 
-Add the `users.read` and `tweet.read` scopes and use the [`/users/me` endpoint](https://developer.twitter.com/en/docs/twitter-api/users/lookup/api-reference/get-users-me). You cannot get user emails with the v2 API.
+Add the `users.read` and `tweet.read` scopes and use the [`/users/me` endpoint](https://developer.twitter.com/en/docs/twitter-api/users/lookup/api-reference/get-users-me). To get the user's email, turn on email access in your app's settings, add the `users.email` scope, and request the `confirmed_email` field.
 
 ```ts
-const scopes = ["users.read", "tweet.read"];
+const scopes = ["users.read", "tweet.read", "users.email"];
 const url = await twitter.createAuthorizationURL(state, codeVerifier, scopes);
 ```
 
 ```ts
-const response = await fetch("https://api.twitter.com/2/users/me", {
+const response = await fetch("https://api.twitter.com/2/users/me?user.fields=confirmed_email", {
 	headers: {
 		Authorization: `Bearer ${accessToken}`
 	}
 });
 const user = await response.json();
 ```
+
+> `email` from `getUser()` is `null` unless you add the `users.email` scope, which is not requested by default.
 
 ### Refresh access tokens
 

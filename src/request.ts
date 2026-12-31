@@ -68,6 +68,16 @@ export async function sendTokenRequest(request: Request): Promise<OAuth2Tokens> 
 		if (typeof data !== "object" || data === null) {
 			throw new UnexpectedErrorResponseBodyError(response.status, data);
 		}
+		// Slack, Naver, and TikTok send errors with a 200 status.
+		if (!("access_token" in data) && "error" in data) {
+			let error: Error;
+			try {
+				error = createOAuth2RequestError(data);
+			} catch {
+				throw new UnexpectedErrorResponseBodyError(response.status, data);
+			}
+			throw error;
+		}
 		const tokens = new OAuth2Tokens(data);
 		return tokens;
 	}

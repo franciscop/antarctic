@@ -118,7 +118,6 @@ const cases: Case[] = [
 	fromUserinfo("Keycloak", keycloak, `${baseURL}/realms/a/protocol/openid-connect/userinfo`, {
 		username: "ada"
 	}),
-	fromIdToken("Okta", okta, { username: "ada" }),
 	fromUserinfo("Okta", okta, `${baseURL}/oauth2/v1/userinfo`, { username: "ada" }),
 	fromIdToken("Salesforce", salesforce, { username: "ada" }),
 	fromUserinfo("Salesforce", salesforce, `${baseURL}/services/oauth2/userinfo`, {
@@ -346,7 +345,7 @@ const cases: Case[] = [
 	fromProfile(
 		"Reddit",
 		() => new antarctic.Reddit(app),
-		"https://oauth.reddit.com/api/v1/me",
+		"https://oauth.reddit.com/api/v1/me?raw_json=1",
 		{ id: "1", name: "ada", icon_img: image },
 		{ id: "1", name: "ada", username: "ada", image }
 	),
@@ -421,11 +420,12 @@ const cases: Case[] = [
 
 vitest.test.each(cases)("$name getUser()", async (test) => {
 	const { user, requests } = await login(test.client(), test);
-	const { raw, accessToken, refreshToken, scopes, ...profile } = user;
+	const { raw, accessToken, accessTokenExpiresAt, refreshToken, scopes, ...profile } = user;
 	vitest.expect(profile as object).toStrictEqual(test.user);
 	vitest.expect(raw as object).toStrictEqual(test.raw);
-	vitest.expect({ accessToken, refreshToken, scopes }).toStrictEqual({
+	vitest.expect({ accessToken, accessTokenExpiresAt, refreshToken, scopes }).toStrictEqual({
 		accessToken: "token",
+		accessTokenExpiresAt: null,
 		refreshToken: null,
 		scopes: null
 	});
@@ -477,6 +477,7 @@ vitest.test("Apple.getUser() reads the form_post callback", async () => {
 			emailVerified: true,
 			raw: appleClaims,
 			accessToken: "token",
+			accessTokenExpiresAt: null,
 			refreshToken: null,
 			scopes: null
 		});
@@ -519,4 +520,155 @@ vitest.test("Linear.refreshAccessToken()", async () => {
 		client_id: "id",
 		client_secret: "secret"
 	});
+});
+
+// Answers every request with the same response, and returns what was sent.
+async function capture(response: () => Response, run: () => Promise<unknown>) {
+	const requests: { headers: Headers; body: Record<string, string> }[] = [];
+	const fetchSpy = vitest
+		.spyOn(globalThis, "fetch")
+		.mockImplementation(async (input: Request | string | URL) => {
+			const request = new Request(input);
+			const body = Object.fromEntries(new URLSearchParams(await request.text()));
+			requests.push({ headers: request.headers, body });
+			return response();
+		});
+	try {
+		const result = await run().catch((error: unknown) => error);
+		return { result, requests };
+	} finally {
+		fetchSpy.mockRestore();
+	}
+}
+
+vitest.test("Okta ignores the thin ID token", async () => {
+	const { user } = await login(okta(), {
+		token: idToken({ sub: "1" }),
+		routes: { [`${baseURL}/oauth2/v1/userinfo`]: claims }
+	});
+	vitest.expect(user.email).toBe(email);
+	vitest.expect(user.name).toBe("Ada Lovelace");
+});
+
+vitest.test("Etsy sends the keystring and shared secret", async () => {
+	const etsy = cases.find((test) => test.name === "Etsy")!;
+	const { requests } = await login(etsy.client(), etsy);
+	for (const request of requests.slice(1)) {
+		vitest.expect(request.headers.get("x-api-key")).toBe("id:secret");
+	}
+	vitest
+		.expect(() => new antarctic.Etsy({ clientId: "id", redirectURI: app.redirectURI }))
+		.toThrow(antarctic.OAuthConfigurationError);
+});
+
+vitest.test("WorkOS sends the identity provider options", async () => {
+	const plain = await new antarctic.WorkOS(app).getAuthorizationURL();
+	for (const name of ["connection", "organization", "provider"]) {
+		vitest.expect(plain.url.searchParams.has(name)).toBe(false);
+		const { url } = await new antarctic.WorkOS({ ...app, [name]: "value" }).getAuthorizationURL();
+		vitest.expect(url.searchParams.get(name)).toBe("value");
+	}
+});
+
+vitest.test("Polar and Kick authenticate revocation", async () => {
+	const ok = () => new Response(null, { status: 200 });
+	const polar = await capture(ok, () => new antarctic.Polar(app).revokeToken("token"));
+	vitest.expect(polar.requests[0]!.body).toStrictEqual({
+		token: "token",
+		client_id: "id",
+		client_secret: "secret"
+	});
+	const kick = await capture(ok, () => new antarctic.Kick(app).revokeToken("token"));
+	vitest.expect(kick.requests[0]!.headers.get("Authorization")).toBe(`Basic ${btoa("id:secret")}`);
+});
+
+vitest.test("Withings.refreshAccessToken()", async () => {
+	const { result, requests } = await capture(
+		() => Response.json({ status: 0, body: { access_token: "new", refresh_token: "next" } }),
+		() => new antarctic.Withings(app).refreshAccessToken("old")
+	);
+	vitest.expect((result as antarctic.OAuth2Tokens).refreshToken()).toBe("next");
+	vitest.expect(requests[0]!.body).toStrictEqual({
+		action: "requesttoken",
+		grant_type: "refresh_token",
+		refresh_token: "old",
+		client_id: "id",
+		client_secret: "secret"
+	});
+});
+
+vitest.test.each([
+	["Slack", slack, 200, { ok: false, error: "invalid_code" }, "invalid_code", null],
+	[
+		"Naver",
+		() => new antarctic.Naver(app),
+		200,
+		{ error: "invalid_request", error_description: "no valid data in session" },
+		"invalid_request",
+		"no valid data in session"
+	],
+	[
+		"TikTok",
+		() => new antarctic.TikTok(app),
+		200,
+		{ error: "invalid_grant", error_description: "Authorization code is expired.", log_id: "1" },
+		"invalid_grant",
+		"Authorization code is expired."
+	],
+	[
+		"Facebook",
+		() => new antarctic.Facebook(app),
+		400,
+		{ error: { message: "Error validating application.", type: "OAuthException", code: 101 } },
+		"101",
+		"Error validating application."
+	]
+] as [string, () => Client, number, object, string, string | null][])(
+	"%s token errors keep the provider's code",
+	async (_name, provider, status, body, code, description) => {
+		const client = provider();
+		const saved = await client.getAuthorizationURL();
+		const { result } = await capture(
+			() => Response.json(body, { status }),
+			() => client.getUser({ code: "abc", state: saved.state }, saved)
+		);
+		const error = result as antarctic.OAuth2RequestError;
+		vitest.expect(error).toBeInstanceOf(antarctic.OAuth2RequestError);
+		vitest.expect(error.code).toBe(code);
+		vitest.expect(error.description).toBe(description);
+	}
+);
+
+vitest.test.each([
+	[3600, 3600],
+	["3600", 3600],
+	[0, null],
+	[null, null],
+	["soon", null],
+	[undefined, null]
+])("accessTokenExpiresAt with expires_in %p", async (expiresIn, seconds) => {
+	const before = Date.now();
+	const { user } = await login(entraId(), {
+		token: { ...idToken(claims), expires_in: expiresIn }
+	});
+	if (seconds === null) {
+		vitest.expect(user.accessTokenExpiresAt).toBe(null);
+		return;
+	}
+	const expiresAt = user.accessTokenExpiresAt!.getTime();
+	vitest.expect(expiresAt).toBeGreaterThanOrEqual(before + seconds * 1000);
+	vitest.expect(expiresAt).toBeLessThanOrEqual(Date.now() + seconds * 1000);
+});
+
+vitest.test("Twitter returns the email with the users.email scope", async () => {
+	const { user } = await login(new antarctic.Twitter(app), {
+		token: { scope: "users.read tweet.read users.email" },
+		routes: {
+			"https://api.twitter.com/2/users/me?user.fields=profile_image_url,confirmed_email": {
+				data: { id: "1", username: "ada", confirmed_email: email }
+			}
+		}
+	});
+	vitest.expect(user.email).toBe(email);
+	vitest.expect(user.emailVerified).toBe(true);
 });

@@ -24,9 +24,9 @@ const url = facebook.createAuthorizationURL(state, scopes);
 
 ### Validate authorization code
 
-`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`AntarcticError`](/reference#antarcticerror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). Facebook will return an access token with an expiration.
+`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`AntarcticError`](/reference#antarcticerror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). Facebook will return an access token with an expiration.
 
-Unlike other providers, this will not throw `OAuth2RequestError`. Facebook's error response is not compliant with the RFC and you must manually parse the response body to get the specific error message.
+Facebook has its own error codes, so `OAuth2RequestError.code` is one of [its numbers](https://developers.facebook.com/docs/graph-api/guides/error-handling) as a string, such as `"100"`, and `description` is its message.
 
 ```ts
 import * as antarctic from "antarctic";
@@ -36,9 +36,9 @@ try {
 	const accessToken = tokens.accessToken();
 	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
 } catch (e) {
-	if (e instanceof antarctic.UnexpectedErrorResponseBodyError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
-		const responseBody = e.data;
+		const code = e.code;
 		// ...
 	}
 	if (e instanceof antarctic.AntarcticError) {

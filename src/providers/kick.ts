@@ -1,4 +1,9 @@
-import { createOAuth2Request, sendTokenRequest, sendTokenRevocationRequest } from "../request.js";
+import {
+	createOAuth2Request,
+	encodeBasicCredentials,
+	sendTokenRequest,
+	sendTokenRevocationRequest
+} from "../request.js";
 import { createS256CodeChallenge, type OAuth2Tokens } from "../oauth2.js";
 import {
 	extractOAuthTokens,
@@ -113,6 +118,8 @@ export class Kick {
 		const body = new URLSearchParams();
 		body.set("token", token);
 		const request = createOAuth2Request(tokenRevocationEndpoint, body);
+		const encodedCredentials = encodeBasicCredentials(this.clientId, this.clientSecret);
+		request.headers.set("Authorization", `Basic ${encodedCredentials}`);
 		await sendTokenRevocationRequest(request);
 	}
 

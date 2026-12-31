@@ -87,10 +87,10 @@ try {
 
 ### Get user profile
 
-Use the `/me` endpoint.
+Use the `/me` endpoint. Add `raw_json=1`, since Reddit otherwise escapes `&` as `&amp;`, which breaks image URLs.
 
 ```ts
-const response = await fetch("https://oauth.reddit.com/api/v1/me", {
+const response = await fetch("https://oauth.reddit.com/api/v1/me?raw_json=1", {
 	headers: {
 		Authorization: `Bearer ${accessToken}`
 	}

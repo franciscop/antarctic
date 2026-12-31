@@ -1,6 +1,6 @@
 ## OAuth2Tokens.hasRefreshToken()
 
-Returns `refresh_token` if the `error` field exists and the value is a string.
+Returns `true` if the `refresh_token` field exists and the value is a string.
 
 ### Definition
 

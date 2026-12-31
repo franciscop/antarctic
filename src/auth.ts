@@ -27,6 +27,7 @@ export interface OAuthUser {
 	// The provider's own profile payload, untouched.
 	raw: Record<string, unknown>;
 	accessToken: string;
+	accessTokenExpiresAt: Date | null;
 	refreshToken: string | null;
 	scopes: string[] | null;
 }
@@ -158,15 +159,23 @@ export function resolveOAuthState(state: string, saved: SavedOAuthState): Stored
 	return saved.payload ?? {};
 }
 
+// Naver sends the seconds as a string, and VK sends 0 for tokens that never expire.
+function parseExpiration(data: object): Date | null {
+	const seconds = "expires_in" in data ? Number(data.expires_in) : 0;
+	return seconds > 0 ? new Date(Date.now() + seconds * 1000) : null;
+}
+
 // OAuth2Tokens throws on absent fields, and most providers omit the refresh
 // token and scopes unless they were asked for.
 export function extractOAuthTokens(tokens: OAuth2Tokens): {
 	accessToken: string;
+	accessTokenExpiresAt: Date | null;
 	refreshToken: string | null;
 	scopes: string[] | null;
 } {
 	return {
 		accessToken: tokens.accessToken(),
+		accessTokenExpiresAt: parseExpiration(tokens.data),
 		refreshToken: tokens.hasRefreshToken() ? tokens.refreshToken() : null,
 		scopes: tokens.hasScopes() ? tokens.scopes() : null
 	};

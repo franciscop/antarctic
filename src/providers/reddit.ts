@@ -24,7 +24,8 @@ import type {
 
 const authorizationEndpoint = "https://www.reddit.com/api/v1/authorize";
 const tokenEndpoint = "https://www.reddit.com/api/v1/access_token";
-const userEndpoint = "https://oauth.reddit.com/api/v1/me";
+// Without raw_json, Reddit escapes the & in image URLs as &amp;.
+const userEndpoint = "https://oauth.reddit.com/api/v1/me?raw_json=1";
 
 const envPrefix = "REDDIT";
 const defaultScopes = ["identity"];

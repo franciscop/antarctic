@@ -15,6 +15,25 @@ const workos = new antarctic.WorkOS(clientId, clientSecret, redirectURI);
 const workos = new antarctic.WorkOS(clientId, null, redirectURI);
 ```
 
+### Choose the identity provider
+
+WorkOS needs to know where to send the user, so set one of `connection`, `organization`, or `provider`. With the high-level API, pass it as an option or as `WORKOS_CONNECTION`, `WORKOS_ORGANIZATION`, or `WORKOS_PROVIDER`:
+
+```ts
+import * as auth from "antarctic";
+
+const workos = new auth.WorkOS({ provider: "GoogleOAuth" });
+```
+
+When it depends on who is signing in, set it on the URL instead:
+
+```ts
+const { url, state, payload } = await workos.getAuthorizationURL();
+url.searchParams.set("organization", organizationId);
+```
+
+The low-level `createAuthorizationURL()` does not read these options, so always set it on the URL there.
+
 ### Create authorization URL
 
 ```ts
