@@ -119,7 +119,6 @@ const cases: Case[] = [
 		username: "ada"
 	}),
 	fromUserinfo("Okta", okta, `${baseURL}/oauth2/v1/userinfo`, { username: "ada" }),
-	fromIdToken("Salesforce", salesforce, { username: "ada" }),
 	fromUserinfo("Salesforce", salesforce, `${baseURL}/services/oauth2/userinfo`, {
 		username: "ada"
 	}),
@@ -541,14 +540,20 @@ async function capture(response: () => Response, run: () => Promise<unknown>) {
 	}
 }
 
-vitest.test("Okta ignores the thin ID token", async () => {
-	const { user } = await login(okta(), {
-		token: idToken({ sub: "1" }),
-		routes: { [`${baseURL}/oauth2/v1/userinfo`]: claims }
-	});
-	vitest.expect(user.email).toBe(email);
-	vitest.expect(user.name).toBe("Ada Lovelace");
-});
+vitest.test.each([
+	["Okta", okta, "/oauth2/v1/userinfo"],
+	["Salesforce", salesforce, "/services/oauth2/userinfo"]
+] as [string, () => Client, string][])(
+	"%s ignores the thin ID token",
+	async (_name, client, path) => {
+		const { user } = await login(client(), {
+			token: idToken({ sub: "1" }),
+			routes: { [baseURL + path]: claims }
+		});
+		vitest.expect(user.email).toBe(email);
+		vitest.expect(user.name).toBe("Ada Lovelace");
+	}
+);
 
 vitest.test("Etsy sends the keystring and shared secret", async () => {
 	const etsy = cases.find((test) => test.name === "Etsy")!;
@@ -671,4 +676,24 @@ vitest.test("Twitter returns the email with the users.email scope", async () => 
 	});
 	vitest.expect(user.email).toBe(email);
 	vitest.expect(user.emailVerified).toBe(true);
+});
+
+vitest.test("Notion.refreshAccessToken()", async () => {
+	const { result, requests } = await capture(
+		() => Response.json({ access_token: "new", refresh_token: "next" }),
+		() => new antarctic.Notion(app).refreshAccessToken("old")
+	);
+	vitest.expect((result as antarctic.OAuth2Tokens).refreshToken()).toBe("next");
+	vitest.expect(requests[0]!.headers.get("Authorization")).toBe(`Basic ${btoa("id:secret")}`);
+	vitest.expect(requests[0]!.body).toStrictEqual({
+		grant_type: "refresh_token",
+		refresh_token: "old"
+	});
+});
+
+vitest.test("an expired login cookie throws InvalidOAuthStateError", async () => {
+	const github = new antarctic.GitHub(app);
+	await vitest
+		.expect(github.getUser("?code=abc&state=xyz", JSON.parse("null")))
+		.rejects.toThrow(antarctic.InvalidOAuthStateError);
 });

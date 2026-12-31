@@ -54,7 +54,10 @@ setCookie("oauth", JSON.stringify({ state, payload }), {
 return Response.redirect(url);
 
 // POST /callback
-const user = await apple.getUser(await request.formData(), JSON.parse(getCookie("oauth")));
+const user = await apple.getUser(
+	await request.formData(),
+	JSON.parse(getCookie("oauth") ?? "null")
+);
 ```
 
 If your framework already parses the body, such as `req.body` in Express, pass that object instead. If it checks the origin of form submissions, exempt this route.

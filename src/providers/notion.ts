@@ -66,6 +66,11 @@ export class Notion {
 		return tokens;
 	}
 
+	public async refreshAccessToken(refreshToken: string): Promise<OAuth2Tokens> {
+		const tokens = await this.client.refreshAccessToken(tokenEndpoint, refreshToken, []);
+		return tokens;
+	}
+
 	// Notion does not use scopes, so the argument is ignored.
 	public async getAuthorizationURL(_scopes?: string[]): Promise<AuthorizationRequest> {
 		requireAuthConfig(this.auth);

@@ -18,7 +18,7 @@ async function login() {
 
 // GET /callback: GitHub sends the user back here
 async function callback(request) {
-	const saved = JSON.parse(getCookie("oauth"));
+	const saved = JSON.parse(getCookie("oauth") ?? "null");
 	deleteCookie("oauth");
 	const user = await github.getUser(request.url, saved);
 	// Log the user in with your own session, using user.id
@@ -63,12 +63,12 @@ It takes an optional scope list, covered in [Scopes](#scopes).
 `getUser()` takes the callback query and the `{ state, payload }` you kept, and returns the authenticated user. It compares your `state` against the one the provider echoed back, which is the CSRF check, then exchanges the code with the PKCE verifier, and fetches the provider's profile.
 
 ```ts
-const saved = JSON.parse(getCookie("oauth"));
+const saved = JSON.parse(getCookie("oauth") ?? "null");
 deleteCookie("oauth");
 const user = await github.getUser(request.url, saved);
 ```
 
-Delete the cookie once it is read, so the same state cannot be used twice.
+Delete the cookie once it is read, so the same state cannot be used twice. If it has already expired, `saved` is `null` and `getUser()` throws `InvalidOAuthStateError`.
 
 The query can be a full URL, a path with its query, a query string, a `URLSearchParams`, a `FormData`, or a plain object, so it fits whatever your framework hands you:
 

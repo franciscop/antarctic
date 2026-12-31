@@ -51,6 +51,29 @@ try {
 }
 ```
 
+### Refresh access tokens
+
+Use `refreshAccessToken()` to get a new access token using a refresh token. Etsy returns the same values as during the authorization code validation. This method also returns `OAuth2Tokens` and throws the same errors as `validateAuthorizationCode()`
+
+```ts
+import * as antarctic from "antarctic";
+
+try {
+	const tokens = await etsy.refreshAccessToken(refreshToken);
+	const accessToken = tokens.accessToken();
+	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
+	const newRefreshToken = tokens.refreshToken();
+} catch (e) {
+	if (e instanceof antarctic.OAuth2RequestError) {
+		// Invalid refresh token or credentials
+	}
+	if (e instanceof antarctic.AntarcticError) {
+		// Failed to call `fetch()`
+	}
+	// Parse error
+}
+```
+
 ### Get user profile
 
 Etsy's API needs both the keystring (client ID) and the shared secret (client secret) in the `X-Api-Key` header. `getUser()` sends them for you, so the high-level API requires the `clientSecret` option.

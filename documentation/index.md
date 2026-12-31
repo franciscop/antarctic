@@ -25,7 +25,7 @@ setCookie("oauth", JSON.stringify({ state, payload }), {
 });
 
 // In your OAuth callback route.
-const user = await github.getUser(request.url, JSON.parse(getCookie("oauth")));
+const user = await github.getUser(request.url, JSON.parse(getCookie("oauth") ?? "null"));
 // { id: "1", name: "The Octocat", email: "octocat@github.com", image: "https://..." }
 ```
 
