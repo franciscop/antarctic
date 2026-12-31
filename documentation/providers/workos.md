@@ -9,23 +9,23 @@ Also see the [OAuth 2.0](/low-level-api#without-pkce) guide.
 Pass the client secret for confidential clients.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const workos = new arctic.WorkOS(clientId, clientSecret, redirectURI);
-const workos = new arctic.WorkOS(clientId, null, redirectURI);
+const workos = new antarctic.WorkOS(clientId, clientSecret, redirectURI);
+const workos = new antarctic.WorkOS(clientId, null, redirectURI);
 ```
 
 ### Create authorization URL
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
+const state = antarctic.generateState();
 // Confidential clients
 const url = await workos.createAuthorizationURL(state, null);
 
 // Public clients
-const codeVerifier = arctic.generateCodeVerifier();
+const codeVerifier = antarctic.generateCodeVerifier();
 const url = await workos.createAuthorizationURL(state, codeVerifier);
 ```
 
@@ -33,21 +33,21 @@ const url = await workos.createAuthorizationURL(state, codeVerifier);
 
 For confidential clients, pass the authorization code.
 
-`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`ArcticFetchError`](/reference#arcticfetcherror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). WorkOS will only return an access token (no expiration).
+`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`AntarcticError`](/reference#antarcticerror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). WorkOS will only return an access token (no expiration).
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await workos.validateAuthorizationCode(code, null);
 	const accessToken = tokens.accessToken();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 		const code = e.code;
 		// ...
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 		const cause = e.cause;
 		// ...

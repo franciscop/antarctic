@@ -3,9 +3,9 @@
 Arctic's API is available on the same classes, for when you want to drive each step of the flow yourself. Build the provider with the positional constructor, generate the state and PKCE verifier, keep them in cookies, and exchange the code for tokens.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const github = new arctic.GitHub(clientId, clientSecret, redirectURI);
+const github = new antarctic.GitHub(clientId, clientSecret, redirectURI);
 ```
 
 Both constructors build the same class, so you can mix the two APIs, but `getAuthorizationURL()` and `getUser()` throw `OAuthConfigurationError` on an instance built with the positional constructor. The API is nearly identical across providers, so check each provider's page for its constructor and whether it uses PKCE.
@@ -22,9 +22,9 @@ If this is your first time working with OAuth, consider reading one of these art
 Generate a state with `generateState()` and store it in a cookie. Use it to create an authorization URL with `createAuthorizationURL()`, and redirect the user to it.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
+const state = antarctic.generateState();
 const scopes = ["user:email", "repo"];
 const url = github.createAuthorizationURL(state, scopes);
 
@@ -40,10 +40,10 @@ return redirect(url);
 
 ### Validate authorization code
 
-Compare the state, then use `validateAuthorizationCode()` to exchange the code. It returns an [`OAuth2Tokens`](/reference#oauth2tokens), or throws one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`ArcticFetchError`](/reference#arcticfetcherror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror).
+Compare the state, then use `validateAuthorizationCode()` to exchange the code. It returns an [`OAuth2Tokens`](/reference#oauth2tokens), or throws one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`AntarcticError`](/reference#antarcticerror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror).
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 const code = request.url.searchParams.get("code");
 const state = request.url.searchParams.get("state");
@@ -58,12 +58,12 @@ try {
 	const tokens = await github.validateAuthorizationCode(code);
 	const accessToken = tokens.accessToken();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 		const code = e.code;
 		// ...
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 		const cause = e.cause;
 		// ...
@@ -77,9 +77,9 @@ try {
 Providers that use PKCE also need a code verifier, kept alongside the state. Their `createAuthorizationURL()` returns a promise, since it hashes the verifier with the platform's asynchronous SHA-256.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const google = new arctic.Google(clientId, clientSecret, redirectURI);
+const google = new antarctic.Google(clientId, clientSecret, redirectURI);
 ```
 
 ### Create authorization URL
@@ -87,10 +87,10 @@ const google = new arctic.Google(clientId, clientSecret, redirectURI);
 Generate a state and a code verifier with `generateState()` and `generateCodeVerifier()`, store both in cookies, and redirect the user to the authorization URL.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
-const codeVerifier = arctic.generateCodeVerifier();
+const state = antarctic.generateState();
+const codeVerifier = antarctic.generateCodeVerifier();
 const scopes = ["openid", "profile", "email"];
 const url = await google.createAuthorizationURL(state, codeVerifier, scopes);
 
@@ -115,7 +115,7 @@ return redirect(url);
 Compare the state, then pass the code and the code verifier to `validateAuthorizationCode()`. It returns and throws the same as [without PKCE](#without-pkce).
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 const code = request.url.searchParams.get("code");
 const state = request.url.searchParams.get("state");
@@ -131,12 +131,12 @@ try {
 	const tokens = await google.validateAuthorizationCode(code, storedCodeVerifier);
 	const accessToken = tokens.accessToken();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 		const code = e.code;
 		// ...
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 		const cause = e.cause;
 		// ...
@@ -160,7 +160,7 @@ const idToken = tokens.idToken();
 Use [`decodeIdToken()`](/reference#decodeidtoken) to read the ID token's claims. It does not verify the signature.
 
 ```ts
-const claims = arctic.decodeIdToken(idToken);
+const claims = antarctic.decodeIdToken(idToken);
 ```
 
 ## Generic client
@@ -178,9 +178,9 @@ Only client password authentication is supported.
 Pass your client ID, client password (secret), and redirect URI. The password and redirect URI can be `null`.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const client = new arctic.OAuth2Client(clientId, clientPassword, redirectURI);
+const client = new antarctic.OAuth2Client(clientId, clientPassword, redirectURI);
 ```
 
 ### Create authorization URL
@@ -188,23 +188,23 @@ const client = new arctic.OAuth2Client(clientId, clientPassword, redirectURI);
 Pass the provider's authorization endpoint to `createAuthorizationURL()`.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
+const state = antarctic.generateState();
 const url = client.createAuthorizationURL(authorizationEndpoint, state, scopes);
 ```
 
 For PKCE, use `createAuthorizationURLWithPKCE()`, which returns a promise.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
-const codeVerifier = arctic.generateCodeVerifier();
+const state = antarctic.generateState();
+const codeVerifier = antarctic.generateCodeVerifier();
 const url = await client.createAuthorizationURLWithPKCE(
 	authorizationEndpoint,
 	state,
-	arctic.CodeChallengeMethod.S256,
+	antarctic.CodeChallengeMethod.S256,
 	codeVerifier,
 	scopes
 );
@@ -215,18 +215,18 @@ const url = await client.createAuthorizationURLWithPKCE(
 Pass the token endpoint and the code to `validateAuthorizationCode()`, with `null` as the code verifier when not using PKCE. It returns and throws the same as the provider classes.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await client.validateAuthorizationCode(tokenEndpoint, code, null);
 	const accessToken = tokens.accessToken();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 		const code = e.code;
 		// ...
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 		const cause = e.cause;
 		// ...

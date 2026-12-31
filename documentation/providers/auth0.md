@@ -9,11 +9,11 @@ Also see the [OAuth 2.0](/low-level-api#without-pkce) guide for confidential cli
 The domain should not include the protocol or path. Pass the client secret for confidential clients.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 const domain = "xxx.auth0.com";
-const auth0 = new arctic.Auth0(domain, clientId, clientSecret, redirectURI);
-const auth0 = new arctic.Auth0(domain, clientId, null, redirectURI);
+const auth0 = new antarctic.Auth0(domain, clientId, clientSecret, redirectURI);
+const auth0 = new antarctic.Auth0(domain, clientId, null, redirectURI);
 ```
 
 ### Create authorization URL
@@ -21,9 +21,9 @@ const auth0 = new arctic.Auth0(domain, clientId, null, redirectURI);
 For confidential clients, pass the state and scopes. **PKCE is not supported for confidential clients.**
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
+const state = antarctic.generateState();
 const scopes = ["openid", "profile"];
 const url = await auth0.createAuthorizationURL(state, null, scopes);
 ```
@@ -31,10 +31,10 @@ const url = await auth0.createAuthorizationURL(state, null, scopes);
 For public clients, pass the state, PKCE code verifier, and scopes.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
-const codeVerifier = arctic.generateCodeVerifier();
+const state = antarctic.generateState();
+const codeVerifier = antarctic.generateCodeVerifier();
 const scopes = ["openid", "profile"];
 const url = await auth0.createAuthorizationURL(state, codeVerifier, scopes);
 ```
@@ -43,10 +43,10 @@ const url = await auth0.createAuthorizationURL(state, codeVerifier, scopes);
 
 For confidential clients, pass the authorization code.
 
-`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`ArcticFetchError`](/reference#arcticfetcherror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). Auth0 returns an access token, the access token expiration, and a refresh token.
+`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`AntarcticError`](/reference#antarcticerror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). Auth0 returns an access token, the access token expiration, and a refresh token.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await auth0.validateAuthorizationCode(code, null);
@@ -54,12 +54,12 @@ try {
 	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
 	const refreshToken = tokens.refreshToken();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 		const code = e.code;
 		// ...
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 		const cause = e.cause;
 		// ...
@@ -79,7 +79,7 @@ const tokens = await auth0.validateAuthorizationCode(code, codeVerifier);
 Use `refreshAccessToken()` to get a new access token using a refresh token. Auth0 returns the same values as during the authorization code validation. This method also returns `OAuth2Tokens` and throws the same errors as `validateAuthorizationCode()`
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await auth0.refreshAccessToken(refreshToken);
@@ -87,10 +87,10 @@ try {
 	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
 	const refreshToken = tokens.refreshToken();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 	}
 	// Parse error
@@ -107,11 +107,11 @@ const url = await auth0.createAuthorizationURL(state, codeVerifier, scopes);
 ```
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 const tokens = await auth0.validateAuthorizationCode(code, codeVerifier);
 const idToken = tokens.idToken();
-const claims = arctic.decodeIdToken(idToken);
+const claims = antarctic.decodeIdToken(idToken);
 ```
 
 ```ts

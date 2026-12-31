@@ -7,41 +7,41 @@ Also see the [OAuth 2.0](/low-level-api#without-pkce) guide.
 ### Initialization
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const withings = new arctic.Withings(clientId, clientSecret, redirectURI);
+const withings = new antarctic.Withings(clientId, clientSecret, redirectURI);
 ```
 
 ### Create authorization URL
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
+const state = antarctic.generateState();
 const scopes = ["user.info", "user.metrics", "user.activity"];
 const url = withings.createAuthorizationURL(state, scopes);
 ```
 
 ### Validate authorization code
 
-`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`ArcticFetchError`](/reference#arcticfetcherror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). Withings will return an access token with an expiration.
+`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`AntarcticError`](/reference#antarcticerror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). Withings will return an access token with an expiration.
 
 Withings deviates from the RFC and the value of `OAuth2RequestError.code` will not be a registered OAuth 2.0 error code.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await withings.validateAuthorizationCode(code);
 	const accessToken = tokens.accessToken();
 	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 		const responseBody = e.code;
 		// ...
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 		const cause = e.cause;
 		// ...

@@ -117,7 +117,7 @@ async function fetchCurrentAccount(accessToken: string): Promise<Record<string, 
 			method: "POST",
 			headers: {
 				Authorization: `Bearer ${accessToken}`,
-				"User-Agent": "arctic"
+				"User-Agent": "antarctic"
 			}
 		});
 	} catch (cause) {

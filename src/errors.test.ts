@@ -1,14 +1,14 @@
 import * as vitest from "bun:test";
 
-import * as arctic from "./index.js";
+import * as antarctic from "./index.js";
 
 const app = { clientId: "id", clientSecret: "secret", redirectURI: "https://example.com/callback" };
 
 async function failedLogin(
-	provider: Pick<arctic.GitHub, "getAuthorizationURL" | "getUser">,
+	provider: Pick<antarctic.GitHub, "getAuthorizationURL" | "getUser">,
 	respond: (url: string) => Response,
 	query: Record<string, string> = { code: "abc" }
-): Promise<arctic.OAuthProviderError> {
+): Promise<antarctic.OAuthProviderError> {
 	const { state, payload } = await provider.getAuthorizationURL();
 	const fetchSpy = vitest
 		.spyOn(globalThis, "fetch")
@@ -16,8 +16,8 @@ async function failedLogin(
 	try {
 		await provider.getUser({ state, ...query }, { state, payload });
 	} catch (error) {
-		vitest.expect(error).toBeInstanceOf(arctic.OAuthError);
-		return error as arctic.OAuthProviderError;
+		vitest.expect(error).toBeInstanceOf(antarctic.OAuthError);
+		return error as antarctic.OAuthProviderError;
 	} finally {
 		fetchSpy.mockRestore();
 	}
@@ -28,38 +28,38 @@ const token = { access_token: "token", token_type: "bearer" };
 
 vitest.test("every error is an OAuthError with its own name", () => {
 	const errors = {
-		OAuthError: new arctic.OAuthError("message"),
-		OAuthConfigurationError: new arctic.OAuthConfigurationError("message"),
-		InvalidOAuthCallbackError: new arctic.InvalidOAuthCallbackError("message"),
-		InvalidOAuthStateError: new arctic.InvalidOAuthStateError(),
-		OAuthProviderError: new arctic.OAuthProviderError("message"),
-		OAuth2RequestError: new arctic.OAuth2RequestError("invalid_grant", null, null, null),
-		ArcticFetchError: new arctic.ArcticFetchError(null),
-		UnexpectedResponseError: new arctic.UnexpectedResponseError(500),
-		UnexpectedErrorResponseBodyError: new arctic.UnexpectedErrorResponseBodyError(400, null)
+		OAuthError: new antarctic.OAuthError("message"),
+		OAuthConfigurationError: new antarctic.OAuthConfigurationError("message"),
+		InvalidOAuthCallbackError: new antarctic.InvalidOAuthCallbackError("message"),
+		InvalidOAuthStateError: new antarctic.InvalidOAuthStateError(),
+		OAuthProviderError: new antarctic.OAuthProviderError("message"),
+		OAuth2RequestError: new antarctic.OAuth2RequestError("invalid_grant", null, null, null),
+		AntarcticError: new antarctic.AntarcticError(null),
+		UnexpectedResponseError: new antarctic.UnexpectedResponseError(500),
+		UnexpectedErrorResponseBodyError: new antarctic.UnexpectedErrorResponseBodyError(400, null)
 	};
 	for (const [name, error] of Object.entries(errors)) {
-		vitest.expect(error).toBeInstanceOf(arctic.OAuthError);
+		vitest.expect(error).toBeInstanceOf(antarctic.OAuthError);
 		vitest.expect(error.name).toBe(name);
 		vitest.expect(String(error)).toStartWith(name);
 		vitest.expect(error.code).toBe(name === "OAuth2RequestError" ? "invalid_grant" : null);
 	}
 	// Every exported error is covered above.
-	const exported = Object.keys(arctic).filter((name) => name.endsWith("Error"));
+	const exported = Object.keys(antarctic).filter((name) => name.endsWith("Error"));
 	vitest.expect(exported.sort()).toStrictEqual(Object.keys(errors).sort());
 });
 
 vitest.test("getUser() reports token failures", async () => {
-	const expired = await failedLogin(new arctic.Google(app), () =>
+	const expired = await failedLogin(new antarctic.Google(app), () =>
 		Response.json({ error: "invalid_grant" }, { status: 400 })
 	);
 	vitest.expect(expired.name).toBe("OAuth2RequestError");
 	vitest.expect(expired.code).toBe("invalid_grant");
 
-	const missing = await failedLogin(new arctic.Google(app), () => Response.json({}));
+	const missing = await failedLogin(new antarctic.Google(app), () => Response.json({}));
 	vitest.expect(missing.name).toBe("OAuthProviderError");
 
-	const malformed = await failedLogin(new arctic.Google(app), () =>
+	const malformed = await failedLogin(new antarctic.Google(app), () =>
 		Response.json({ ...token, id_token: "nope" })
 	);
 	vitest.expect(malformed.name).toBe("OAuthProviderError");
@@ -67,14 +67,14 @@ vitest.test("getUser() reports token failures", async () => {
 });
 
 vitest.test("getUser() keeps the status and cause of profile failures", async () => {
-	const rejected = await failedLogin(new arctic.Discord(app), (url) =>
+	const rejected = await failedLogin(new antarctic.Discord(app), (url) =>
 		url.endsWith("/token") ? Response.json(token) : new Response(null, { status: 503 })
 	);
 	vitest.expect(rejected.name).toBe("OAuthProviderError");
 	vitest.expect(rejected.status).toBe(503);
 
 	const offline = new TypeError("offline");
-	const unreachable = await failedLogin(new arctic.Discord(app), (url) => {
+	const unreachable = await failedLogin(new antarctic.Discord(app), (url) => {
 		if (url.endsWith("/token")) {
 			return Response.json(token);
 		}
@@ -86,7 +86,7 @@ vitest.test("getUser() keeps the status and cause of profile failures", async ()
 });
 
 vitest.test("getUser() reports a cancelled login", async () => {
-	const cancelled = await failedLogin(new arctic.GitHub(app), () => Response.json({}), {
+	const cancelled = await failedLogin(new antarctic.GitHub(app), () => Response.json({}), {
 		error: "access_denied"
 	});
 	vitest.expect(cancelled.name).toBe("OAuthProviderError");
@@ -94,12 +94,12 @@ vitest.test("getUser() reports a cancelled login", async () => {
 });
 
 vitest.test("getUser() reports invalid input", async () => {
-	const github = new arctic.GitHub(app);
+	const github = new antarctic.GitHub(app);
 	await vitest
 		.expect(github.getUser("https://", { state: "state" }))
-		.rejects.toBeInstanceOf(arctic.InvalidOAuthCallbackError);
+		.rejects.toBeInstanceOf(antarctic.InvalidOAuthCallbackError);
 
-	const apple = new arctic.Apple({
+	const apple = new antarctic.Apple({
 		...app,
 		teamId: "team",
 		keyId: "key",

@@ -56,7 +56,7 @@ Generates a fresh `state` and, where the provider uses PKCE, a code verifier. It
 
 ### `getUser(query, { state, payload })`
 
-Takes the callback query (a full URL, a query string, a `URLSearchParams`, or a plain object) and the `state` and `payload` you kept. It checks your `state` against the one in the query, exchanges the code, fetches the profile, and returns the same shape for every provider:
+Takes the callback query (a full URL, a path with its query, a query string, a `URLSearchParams`, a `FormData`, or a plain object) and the `state` and `payload` you kept. It checks your `state` against the one in the query, exchanges the code, fetches the profile, and returns the same shape for every provider:
 
 ```ts
 {
@@ -67,6 +67,8 @@ Takes the callback query (a full URL, a query string, a `URLSearchParams`, or a 
 `name`, `username`, `email`, and `image` are `null` when the provider does not expose them. `username` is the provider's handle, such as a GitHub `login`. Users can change it, so identify accounts by `id`. `emailVerified` is `null` when the provider does not say, so only link accounts by email when it is `true`. `raw` is the provider's own profile, for the fields this shape does not cover. `scopes` are the ones the provider actually granted, or `null` if it does not say.
 
 Delete the saved state once you read it, so it cannot be used twice.
+
+Apple sends the callback as a cross-site `POST`, so it needs a `SameSite=None` cookie and `getUser(await request.formData(), saved)`. See [Apple](https://antarcticjs.dev/providers#apple).
 
 ### Scopes
 
@@ -108,14 +110,14 @@ Sessions, cookies, and your user database remain your responsibility: take the r
 
 ## Low-level API
 
-Arctic's low level API remains available on the same objects, including the positional constructors. It is unchanged except that PKCE providers build the URL asynchronously, so `createAuthorizationURL()` returns a promise for them:
+Arctic's low level API remains available on the same objects, including the positional constructors. Two things differ: `createAuthorizationURL()` returns a promise for PKCE providers, and `ArcticFetchError` is called `AntarcticError`:
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const github = new arctic.GitHub(clientId, clientSecret, redirectURI);
+const github = new antarctic.GitHub(clientId, clientSecret, redirectURI);
 
-const state = arctic.generateState();
+const state = antarctic.generateState();
 const scopes = ["user:email"];
 const authorizationURL = github.createAuthorizationURL(state, scopes);
 

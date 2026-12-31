@@ -1,10 +1,10 @@
 import * as vitest from "bun:test";
 
-import * as arctic from "./index.js";
+import * as antarctic from "./index.js";
 import { OAuthConfigurationError } from "./auth.js";
 
-const providerNames = Object.keys(arctic).filter((name) => {
-	const value = (arctic as Record<string, unknown>)[name];
+const providerNames = Object.keys(antarctic).filter((name) => {
+	const value = (antarctic as Record<string, unknown>)[name];
 	return typeof value === "function" && /^[A-Z]/.test(name) && !name.endsWith("Error");
 });
 
@@ -19,7 +19,7 @@ vitest.test("every provider exposes the high-level API", () => {
 	);
 	vitest.expect(providers.length).toBeGreaterThan(60);
 	for (const name of providers) {
-		const Provider = (arctic as Record<string, unknown>)[name] as {
+		const Provider = (antarctic as Record<string, unknown>)[name] as {
 			prototype: Record<string, unknown>;
 		};
 		vitest
@@ -30,7 +30,7 @@ vitest.test("every provider exposes the high-level API", () => {
 });
 
 vitest.test("providers preserve the low-level API", async () => {
-	const github = new arctic.GitHub("id", "secret", null);
+	const github = new antarctic.GitHub("id", "secret", null);
 	vitest.expect(typeof github.createAuthorizationURL).toBe("function");
 	vitest.expect(typeof github.validateAuthorizationCode).toBe("function");
 	vitest.expect(typeof github.refreshAccessToken).toBe("function");
@@ -39,7 +39,7 @@ vitest.test("providers preserve the low-level API", async () => {
 	vitest.expect(url.searchParams.get("state")).toBe("state");
 	vitest.expect(url.searchParams.get("scope")).toBe("user:email");
 
-	const google = new arctic.Google("id", "secret", "https://example.com/callback");
+	const google = new antarctic.Google("id", "secret", "https://example.com/callback");
 	vitest.expect(typeof google.revokeToken).toBe("function");
 	// PKCE providers build the URL asynchronously, since SHA-256 is async in the platform.
 	const googleURL = await google.createAuthorizationURL("state", "verifier", ["openid"]);
@@ -47,9 +47,9 @@ vitest.test("providers preserve the low-level API", async () => {
 });
 
 vitest.test("missing configuration throws OAuthConfigurationError", () => {
-	vitest.expect(() => new arctic.GitHub()).toThrow(OAuthConfigurationError);
-	vitest.expect(() => new arctic.GitHub({})).toThrow(OAuthConfigurationError);
-	vitest.expect(() => new arctic.Google({ clientId: "id" })).toThrow(OAuthConfigurationError);
+	vitest.expect(() => new antarctic.GitHub()).toThrow(OAuthConfigurationError);
+	vitest.expect(() => new antarctic.GitHub({})).toThrow(OAuthConfigurationError);
+	vitest.expect(() => new antarctic.Google({ clientId: "id" })).toThrow(OAuthConfigurationError);
 });
 
 vitest.test(
@@ -58,7 +58,7 @@ vitest.test(
 		process.env.GITHUB_CLIENT_ID = "env-id";
 		process.env.GITHUB_CLIENT_SECRET = "env-secret";
 		try {
-			const { url } = await new arctic.GitHub().getAuthorizationURL();
+			const { url } = await new antarctic.GitHub().getAuthorizationURL();
 			vitest.expect(url.searchParams.get("client_id")).toBe("env-id");
 		} finally {
 			delete process.env.GITHUB_CLIENT_ID;
@@ -68,7 +68,7 @@ vitest.test(
 );
 
 vitest.test("Google.getUser() uses PKCE and the ID token", async () => {
-	const google = new arctic.Google({
+	const google = new antarctic.Google({
 		clientId: "id",
 		clientSecret: "secret",
 		redirectURI: "https://example.com/callback"
@@ -129,7 +129,7 @@ vitest.test("Google.getUser() uses PKCE and the ID token", async () => {
 });
 
 vitest.test("Coinbase separates scopes with commas and authenticates revocation", async () => {
-	const coinbase = new arctic.Coinbase("id", "secret", "https://example.com/callback");
+	const coinbase = new antarctic.Coinbase("id", "secret", "https://example.com/callback");
 	const url = coinbase.createAuthorizationURL("state", ["wallet:user:read", "wallet:user:email"]);
 	vitest.expect(url.searchParams.get("scope")).toBe("wallet:user:read,wallet:user:email");
 
@@ -190,13 +190,13 @@ const app = { clientId: "id", clientSecret: "secret", redirectURI: "https://exam
 vitest.test.each([
 	{
 		name: "Discord",
-		provider: () => new arctic.Discord(app),
+		provider: () => new antarctic.Discord(app),
 		profile: { id: "1", global_name: "Nelly", username: "nelly" },
 		username: "nelly"
 	},
 	{
 		name: "Bungie",
-		provider: () => new arctic.Bungie({ ...app, apiKey: "key" }),
+		provider: () => new antarctic.Bungie({ ...app, apiKey: "key" }),
 		profile: {
 			Response: {
 				membershipId: "1",
@@ -208,41 +208,41 @@ vitest.test.each([
 	},
 	{
 		name: "Bungie without a Bungie Name",
-		provider: () => new arctic.Bungie({ ...app, apiKey: "key" }),
+		provider: () => new antarctic.Bungie({ ...app, apiKey: "key" }),
 		profile: { Response: { membershipId: "1", displayName: "Guardian" } },
 		username: null
 	},
 	{
 		name: "Linear",
-		provider: () => new arctic.Linear(app),
+		provider: () => new antarctic.Linear(app),
 		profile: { data: { viewer: { id: "1", name: "Ada Lovelace", displayName: "ada" } } },
 		username: "ada",
 		requested: "displayName"
 	},
 	{
 		name: "Patreon",
-		provider: () => new arctic.Patreon(app),
+		provider: () => new antarctic.Patreon(app),
 		profile: { data: { id: "1", attributes: { full_name: "Ada Lovelace", vanity: "ada" } } },
 		username: "ada",
 		requested: "vanity"
 	},
 	{
 		name: "start.gg",
-		provider: () => new arctic.StartGG(app),
+		provider: () => new antarctic.StartGG(app),
 		profile: { data: { currentUser: { id: 1, name: "Ada", player: { gamerTag: "ada" } } } },
 		username: "ada",
 		requested: "player { gamerTag }"
 	},
 	{
 		name: "VK",
-		provider: () => new arctic.VK(app),
+		provider: () => new antarctic.VK(app),
 		profile: { response: [{ id: 1, first_name: "Ada", domain: "ada" }] },
 		username: "ada",
 		requested: "domain"
 	},
 	{
 		name: "TikTok with user.info.profile",
-		provider: () => new arctic.TikTok(app),
+		provider: () => new antarctic.TikTok(app),
 		scope: "user.info.basic,user.info.profile",
 		profile: { data: { user: { open_id: "1", display_name: "Ada", username: "ada" } } },
 		username: "ada",
@@ -250,7 +250,7 @@ vitest.test.each([
 	},
 	{
 		name: "TikTok without user.info.profile",
-		provider: () => new arctic.TikTok(app),
+		provider: () => new antarctic.TikTok(app),
 		scope: "user.info.basic",
 		profile: { data: { user: { open_id: "1", display_name: "Ada" } } },
 		username: null,
@@ -286,7 +286,7 @@ vitest.test.each([
 });
 
 vitest.test("Tumblr identifies users by their primary blog's uuid", async () => {
-	const tumblr = new arctic.Tumblr(app);
+	const tumblr = new antarctic.Tumblr(app);
 	let blogs: object[] = [
 		{ name: "side", uuid: "t:side", primary: false },
 		{ name: "ada", uuid: "t:ada", primary: true }
@@ -322,70 +322,75 @@ const listed = (...emails: object[]) => ({ "/user/emails": emails });
 
 // Extra routes are matched by the end of the path, and everything else returns the profile.
 vitest.test.each([
-	["Google", () => new arctic.Google(app), oidc(true), true],
-	["Google unverified", () => new arctic.Google(app), oidc(false), false],
-	["Google without the claim", () => new arctic.Google(app), { sub: "1", email }, null],
-	["Cognito", () => new arctic.AmazonCognito({ ...app, domain: "a.b" }), oidc("true"), true],
+	["Google", () => new antarctic.Google(app), oidc(true), true],
+	["Google unverified", () => new antarctic.Google(app), oidc(false), false],
+	["Google without the claim", () => new antarctic.Google(app), { sub: "1", email }, null],
+	["Cognito", () => new antarctic.AmazonCognito({ ...app, domain: "a.b" }), oidc("true"), true],
 	[
 		"Cognito unverified",
-		() => new arctic.AmazonCognito({ ...app, domain: "a.b" }),
+		() => new antarctic.AmazonCognito({ ...app, domain: "a.b" }),
 		oidc("false"),
 		false
 	],
-	["Discord unverified", () => new arctic.Discord(app), { id: "1", email, verified: false }, false],
-	["Zoom", () => new arctic.Zoom(app), { id: "1", email, verified: 1 }, true],
-	["Zoom unverified", () => new arctic.Zoom(app), { id: "1", email, verified: 0 }, false],
-	["Intuit", () => new arctic.Intuit(app), { sub: "1", email, emailVerified: true }, true],
-	["Spotify", () => new arctic.Spotify(app), { id: "1", email }, false],
-	["Twitch", () => new arctic.Twitch(app), { data: [{ id: "1", email }] }, null],
+	[
+		"Discord unverified",
+		() => new antarctic.Discord(app),
+		{ id: "1", email, verified: false },
+		false
+	],
+	["Zoom", () => new antarctic.Zoom(app), { id: "1", email, verified: 1 }, true],
+	["Zoom unverified", () => new antarctic.Zoom(app), { id: "1", email, verified: 0 }, false],
+	["Intuit", () => new antarctic.Intuit(app), { sub: "1", email, emailVerified: true }, true],
+	["Spotify", () => new antarctic.Spotify(app), { id: "1", email }, false],
+	["Twitch", () => new antarctic.Twitch(app), { data: [{ id: "1", email }] }, null],
 	[
 		"Kakao",
-		() => new arctic.Kakao(app),
+		() => new antarctic.Kakao(app),
 		{ id: 1, kakao_account: { email, is_email_valid: true, is_email_verified: true } },
 		true
 	],
 	[
 		"Kakao with an email that moved to another account",
-		() => new arctic.Kakao(app),
+		() => new antarctic.Kakao(app),
 		{ id: 1, kakao_account: { email, is_email_valid: false, is_email_verified: true } },
 		false
 	],
 	[
 		"Patreon",
-		() => new arctic.Patreon(app),
+		() => new antarctic.Patreon(app),
 		{ data: { id: "1", attributes: { email, is_email_verified: true } } },
 		true
 	],
 	[
 		"Mercado Libre",
-		() => new arctic.MercadoLibre(app),
+		() => new antarctic.MercadoLibre(app),
 		{ id: 1, email, status: { confirmed_email: true } },
 		true
 	],
 	[
 		"Notion",
-		() => new arctic.Notion(app),
+		() => new antarctic.Notion(app),
 		{},
 		true,
 		{ "/oauth/token": { owner: { user: { id: "1", person: { email, email_verified: true } } } } }
 	],
 	[
 		"Bitbucket",
-		() => new arctic.Bitbucket(app),
+		() => new antarctic.Bitbucket(app),
 		{ uuid: "1" },
 		true,
 		{ "/user/emails": { values: [{ email, is_primary: true, is_confirmed: true }] } }
 	],
 	[
 		"Gitea",
-		() => new arctic.Gitea({ ...app, baseURL: "https://gitea.example.com" }),
+		() => new antarctic.Gitea({ ...app, baseURL: "https://gitea.example.com" }),
 		{ id: 1, email },
 		true,
 		listed({ email: "other@example.com", verified: false }, { email, verified: true })
 	],
 	[
 		"GitHub",
-		() => new arctic.GitHub(app),
+		() => new antarctic.GitHub(app),
 		{ id: 1, email },
 		false,
 		listed(
@@ -393,10 +398,10 @@ vitest.test.each([
 			{ email, verified: false }
 		)
 	],
-	["GitHub without the emails scope", () => new arctic.GitHub(app), { id: 1, email }, null],
+	["GitHub without the emails scope", () => new antarctic.GitHub(app), { id: 1, email }, null],
 	[
 		"GitHub preferring a verified address",
-		() => new arctic.GitHub(app),
+		() => new antarctic.GitHub(app),
 		{ id: 1, email: null },
 		true,
 		listed(
@@ -404,7 +409,7 @@ vitest.test.each([
 			{ email, verified: true }
 		)
 	]
-] as [string, () => arctic.Google, object, boolean | null, Record<string, object>?][])(
+] as [string, () => antarctic.Google, object, boolean | null, Record<string, object>?][])(
 	"%s emailVerified",
 	async (_name, provider, profile, emailVerified, routes = {}) => {
 		const client = provider();

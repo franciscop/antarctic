@@ -119,7 +119,7 @@ export class MicrosoftEntraId {
 			request.headers.set("Authorization", `Basic ${encodedCredentials}`);
 		} else {
 			// Origin header required for public clients. Value can be anything.
-			request.headers.set("Origin", "arctic");
+			request.headers.set("Origin", "antarctic");
 		}
 		const tokens = await sendTokenRequest(request);
 		return tokens;
@@ -141,7 +141,7 @@ export class MicrosoftEntraId {
 			request.headers.set("Authorization", `Basic ${encodedCredentials}`);
 		} else {
 			// Origin header required for public clients. Value can be anything.
-			request.headers.set("Origin", "arctic");
+			request.headers.set("Origin", "antarctic");
 		}
 		const tokens = await sendTokenRequest(request);
 		return tokens;
@@ -178,7 +178,7 @@ export class MicrosoftEntraId {
 			id: profileId(claims.sub),
 			name: profileString(claims.name),
 			username: profileString(claims.preferred_username),
-			email: profileString(claims.email) ?? profileString(claims.preferred_username),
+			email: profileString(claims.email),
 			emailVerified: null,
 			image: profileString(claims.picture),
 			raw: claims,

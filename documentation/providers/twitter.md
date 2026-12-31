@@ -9,41 +9,41 @@ Also see the [OAuth 2.0 with PKCE](/low-level-api#with-pkce) guide.
 Pass the client secret for confidential clients.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const twitter = new arctic.Twitter(clientId, clientSecret, redirectURI);
-const twitter = new arctic.Twitter(clientId, null, redirectURI);
+const twitter = new antarctic.Twitter(clientId, clientSecret, redirectURI);
+const twitter = new antarctic.Twitter(clientId, null, redirectURI);
 ```
 
 ### Create authorization URL
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
-const codeVerifier = arctic.generateCodeVerifier();
+const state = antarctic.generateState();
+const codeVerifier = antarctic.generateCodeVerifier();
 const scopes = ["users.read", "tweet.read"];
 const url = await twitter.createAuthorizationURL(state, codeVerifier, scopes);
 ```
 
 ### Validate authorization code
 
-`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`ArcticFetchError`](/reference#arcticfetcherror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). Twitter returns an access token and its expiration.
+`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`AntarcticError`](/reference#antarcticerror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). Twitter returns an access token and its expiration.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await twitter.validateAuthorizationCode(code, codeVerifier);
 	const accessToken = tokens.accessToken();
 	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 		const code = e.code;
 		// ...
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 		const cause = e.cause;
 		// ...
@@ -89,7 +89,7 @@ const refreshToken = tokens.refreshToken();
 Use `refreshAccessToken()` to get a new access token using a refresh token. Twitter returns the same values as during the authorization code validation. This method also returns `OAuth2Tokens` and throws the same errors as `validateAuthorizationCode()`
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await twitter.refreshAccessToken(refreshToken);
@@ -97,10 +97,10 @@ try {
 	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
 	const refreshToken = tokens.refreshToken();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 	}
 	// Parse error
@@ -115,10 +115,10 @@ Use `revokeToken()` to revoke a token. This can throw the same errors as `valida
 try {
 	await twitter.revokeToken(refreshToken);
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 	}
 	// Parse error

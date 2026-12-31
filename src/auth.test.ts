@@ -27,6 +27,14 @@ vitest.test("parseCallbackQuery()", () => {
 	vitest.expect(parseCallbackQuery({ code: "abc", state: "xyz" })).toStrictEqual(expected);
 	vitest.expect(parseCallbackQuery({ code: ["abc"], state: "xyz" })).toStrictEqual(expected);
 
+	vitest.expect(parseCallbackQuery("/callback?code=abc&state=xyz")).toStrictEqual(expected);
+	vitest.expect(parseCallbackQuery("/callback?code=abc&state=xyz#top")).toStrictEqual(expected);
+	const form = new FormData();
+	form.set("code", "abc");
+	form.set("state", "xyz");
+	vitest.expect(parseCallbackQuery(form)).toStrictEqual(expected);
+
+	vitest.expect(() => parseCallbackQuery("/callback")).toThrow(InvalidOAuthCallbackError);
 	vitest.expect(() => parseCallbackQuery("?code=abc")).toThrow(InvalidOAuthCallbackError);
 	vitest.expect(() => parseCallbackQuery("?state=xyz")).toThrow(InvalidOAuthCallbackError);
 	vitest.expect(() => parseCallbackQuery({})).toThrow(InvalidOAuthCallbackError);

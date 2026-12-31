@@ -67,7 +67,7 @@ export { OAuth2Client, CodeChallengeMethod } from "./client.js";
 export { OAuth2Tokens, generateCodeVerifier, generateState } from "./oauth2.js";
 export {
 	OAuth2RequestError,
-	ArcticFetchError,
+	AntarcticError,
 	UnexpectedErrorResponseBodyError,
 	UnexpectedResponseError
 } from "./request.js";

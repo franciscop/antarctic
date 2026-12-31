@@ -173,7 +173,7 @@ export function extractOAuthTokens(tokens: OAuth2Tokens): {
 }
 
 export type OAuthCallbackQuery =
-	string | URL | URLSearchParams | Record<string, string | string[] | undefined | null>;
+	string | URL | URLSearchParams | FormData | Record<string, string | string[] | undefined | null>;
 
 export function parseCallbackQuery(query: OAuthCallbackQuery): { code: string; state: string } {
 	let params: URLSearchParams;
@@ -184,6 +184,9 @@ export function parseCallbackQuery(query: OAuthCallbackQuery): { code: string; s
 			} catch (cause) {
 				throw new InvalidOAuthCallbackError("Invalid callback URL", { cause });
 			}
+		} else if (query.startsWith("/")) {
+			// Node's request.url is only the path and query.
+			params = new URLSearchParams(query.split("#")[0]!.split("?").slice(1).join("?"));
 		} else {
 			params = new URLSearchParams(query.startsWith("?") ? query.slice(1) : query);
 		}
@@ -193,7 +196,8 @@ export function parseCallbackQuery(query: OAuthCallbackQuery): { code: string; s
 		params = query;
 	} else if (typeof query === "object" && query !== null) {
 		params = new URLSearchParams();
-		for (const [key, value] of Object.entries(query)) {
+		const entries = query instanceof FormData ? query.entries() : Object.entries(query);
+		for (const [key, value] of entries) {
 			if (typeof value === "string") {
 				params.set(key, value);
 			} else if (Array.isArray(value) && typeof value[0] === "string") {
@@ -235,7 +239,7 @@ export async function fetchUserProfile(
 	const request = new Request(url, { method: "GET" });
 	request.headers.set("Authorization", `Bearer ${accessToken}`);
 	request.headers.set("Accept", "application/json");
-	request.headers.set("User-Agent", "arctic");
+	request.headers.set("User-Agent", "antarctic");
 	if (headers !== undefined) {
 		for (const [name, value] of Object.entries(headers)) {
 			request.headers.set(name, value);

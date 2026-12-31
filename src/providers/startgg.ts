@@ -40,7 +40,7 @@ async function fetchCurrentUser(accessToken: string): Promise<Record<string, unk
 	request.headers.set("Authorization", `Bearer ${accessToken}`);
 	request.headers.set("Content-Type", "application/json");
 	request.headers.set("Accept", "application/json");
-	request.headers.set("User-Agent", "arctic");
+	request.headers.set("User-Agent", "antarctic");
 	let response: Response;
 	try {
 		response = await fetch(request);

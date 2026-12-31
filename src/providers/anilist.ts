@@ -106,7 +106,7 @@ async function fetchViewer(accessToken: string): Promise<Record<string, unknown>
 				Authorization: `Bearer ${accessToken}`,
 				"Content-Type": "application/json",
 				Accept: "application/json",
-				"User-Agent": "arctic"
+				"User-Agent": "antarctic"
 			},
 			body: JSON.stringify({ query: "query { Viewer { id name avatar { large } } }" })
 		});

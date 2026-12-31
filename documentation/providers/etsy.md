@@ -7,18 +7,18 @@ For usage, see [OAuth 2.0 provider with PKCE](/low-level-api#with-pkce).
 ### Initialization
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const etsy = new arctic.Etsy(clientId, redirectURI);
+const etsy = new antarctic.Etsy(clientId, redirectURI);
 ```
 
 ### Create authorization URL
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
-const codeVerifier = arctic.generateCodeVerifier();
+const state = antarctic.generateState();
+const codeVerifier = antarctic.generateCodeVerifier();
 const scopes = ["listings_r", "listings_w"];
 
 const url: URL = await etsy.createAuthorizationURL(state, codeVerifier, scopes);
@@ -26,10 +26,10 @@ const url: URL = await etsy.createAuthorizationURL(state, codeVerifier, scopes);
 
 ### Validate authorization code
 
-`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`ArcticFetchError`](/reference#arcticfetcherror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). Etsy returns an access token, the access token expiration, and a refresh token.
+`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`AntarcticError`](/reference#antarcticerror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). Etsy returns an access token, the access token expiration, and a refresh token.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await etsy.validateAuthorizationCode(code, codeVerifier);
@@ -37,12 +37,12 @@ try {
 	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
 	const refreshToken = tokens.refreshToken();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 		const code = e.code;
 		// ...
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 		const cause = e.cause;
 		// ...

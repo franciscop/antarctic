@@ -9,30 +9,30 @@ Also see the [OAuth 2.0](/low-level-api#without-pkce) guide.
 The `baseURL` parameter is the full URL where the GitLab instance is hosted. Use `https://gitlab.com` for managed servers. Pass the client secret for confidential clients.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 const baseURL = "https://gitlab.com";
 const baseURL = "https://my-app.com/gitlab";
-const gitlab = new arctic.GitLab(baseURL, clientId, clientSecret, redirectURI);
-const gitlab = new arctic.GitLab(baseURL, clientId, null, redirectURI);
+const gitlab = new antarctic.GitLab(baseURL, clientId, clientSecret, redirectURI);
+const gitlab = new antarctic.GitLab(baseURL, clientId, null, redirectURI);
 ```
 
 ### Create authorization URL
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
+const state = antarctic.generateState();
 const scopes = ["read_user", "profile"];
 const url = gitlab.createAuthorizationURL(state, scopes);
 ```
 
 ### Validate authorization code
 
-`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`ArcticFetchError`](/reference#arcticfetcherror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). GitLab returns an access token, the access token expiration, and a refresh token.
+`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`AntarcticError`](/reference#antarcticerror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). GitLab returns an access token, the access token expiration, and a refresh token.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await gitlab.validateAuthorizationCode(code);
@@ -40,12 +40,12 @@ try {
 	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
 	const refreshToken = tokens.refreshToken();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 		const code = e.code;
 		// ...
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 		const cause = e.cause;
 		// ...
@@ -59,7 +59,7 @@ try {
 Use `refreshAccessToken()` to get a new access token using a refresh token. This method's behavior is identical to `validateAuthorizationCode()`.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await gitlab.refreshAccessToken(refreshToken);
@@ -67,10 +67,10 @@ try {
 	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
 	const refreshToken = tokens.refreshToken();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 	}
 	// Parse error
@@ -103,10 +103,10 @@ Use `revokeToken()` to revoke a token. This can throw the same errors as `valida
 try {
 	await gitlab.revokeToken(token);
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 	}
 	// Parse error

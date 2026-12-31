@@ -4,7 +4,7 @@
 
 - [`OAuth2Client`](/reference#oauth2client)
 - [`OAuth2Tokens`](/reference#oauth2tokens)
-- [`ArcticFetchError`](/reference#arcticfetcherror)
+- [`AntarcticError`](/reference#antarcticerror)
 - [`OAuth2RequestError`](/reference#oauth2requesterror)
 - [`UnexpectedResponseError`](/reference#unexpectedresponseerror)
 - [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror)

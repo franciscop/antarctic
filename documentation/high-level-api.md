@@ -70,13 +70,15 @@ const user = await github.getUser(request.url, saved);
 
 Delete the cookie once it is read, so the same state cannot be used twice.
 
-The query can be a full URL, a query string, a `URLSearchParams`, or a plain object, so it fits whatever your framework hands you:
+The query can be a full URL, a path with its query, a query string, a `URLSearchParams`, a `FormData`, or a plain object, so it fits whatever your framework hands you:
 
 ```ts
 await github.getUser(ctx.url.query, saved);
-await github.getUser("?code=abc&state=xyz", saved);
+await github.getUser("/callback?code=abc&state=xyz", saved);
 await github.getUser(new URL(request.url).searchParams, saved);
 ```
+
+Apple is the exception: it sends the callback as a cross-site `POST`, which needs a different cookie and the form body. See [its page](/providers#apple).
 
 The result is the same shape for every provider:
 
@@ -197,7 +199,7 @@ try {
 - `InvalidOAuthStateError`: the saved `state` does not match the one in the callback query.
 - `OAuthProviderError`: the provider returned an error in the callback, or a token or profile that cannot be used. `status` holds the HTTP status of a failed profile request.
 - `OAuth2RequestError`: the provider rejected the code or the credentials, usually because the code expired or was already used.
-- `ArcticFetchError`: the token request could not be sent. `cause` holds the original error.
+- `AntarcticError`: the token request could not be sent. `cause` holds the original error.
 - `UnexpectedResponseError` and `UnexpectedErrorResponseBodyError`: the provider answered the token request with something that is not OAuth 2.0.
 
 Secrets, tokens, and PKCE verifiers are never included in error messages.

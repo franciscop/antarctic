@@ -7,9 +7,9 @@ Also see the [OAuth 2.0](/low-level-api#without-pkce) guide.
 ### Initialization
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const linear = new arctic.Linear(clientId, clientSecret, redirectURI);
+const linear = new antarctic.Linear(clientId, clientSecret, redirectURI);
 ```
 
 ### Create authorization URL
@@ -17,34 +17,58 @@ const linear = new arctic.Linear(clientId, clientSecret, redirectURI);
 **The `read` scope must always be included.**
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
+const state = antarctic.generateState();
 const scopes = ["read", "write"];
 const url = linear.createAuthorizationURL(state, scopes);
 ```
 
 ### Validate authorization code
 
-`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`ArcticFetchError`](/reference#arcticfetcherror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). Linear will return an access token with an expiration.
+`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`AntarcticError`](/reference#antarcticerror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). Linear will return an access token, its expiration, and a refresh token.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await linear.validateAuthorizationCode(code);
 	const accessToken = tokens.accessToken();
 	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
+	const refreshToken = tokens.refreshToken();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 		const code = e.code;
 		// ...
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 		const cause = e.cause;
 		// ...
+	}
+	// Parse error
+}
+```
+
+### Refresh access tokens
+
+Access tokens last 24 hours. Use `refreshAccessToken()` to get a new one using a refresh token. Linear also returns a new refresh token, so store it in place of the old one. This method also returns `OAuth2Tokens` and throws the same errors as `validateAuthorizationCode()`
+
+```ts
+import * as antarctic from "antarctic";
+
+try {
+	const tokens = await linear.refreshAccessToken(refreshToken);
+	const accessToken = tokens.accessToken();
+	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
+	const newRefreshToken = tokens.refreshToken();
+} catch (e) {
+	if (e instanceof antarctic.OAuth2RequestError) {
+		// Invalid refresh token or credentials
+	}
+	if (e instanceof antarctic.AntarcticError) {
+		// Failed to call `fetch()`
 	}
 	// Parse error
 }

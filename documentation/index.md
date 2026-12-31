@@ -38,11 +38,11 @@ Credentials come from the environment when you do not pass them, so the example 
 Arctic's low-level API is available on the same classes, for when you want to drive the flow yourself:
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const github = new arctic.GitHub(clientId, clientSecret, redirectURI);
+const github = new antarctic.GitHub(clientId, clientSecret, redirectURI);
 
-const state = arctic.generateState();
+const state = antarctic.generateState();
 const url = github.createAuthorizationURL(state, ["user:email"]);
 const tokens = await github.validateAuthorizationCode(code);
 const accessToken = tokens.accessToken();

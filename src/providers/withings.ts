@@ -1,5 +1,5 @@
 import {
-	ArcticFetchError,
+	AntarcticError,
 	createOAuth2Request,
 	createOAuth2RequestError,
 	UnexpectedErrorResponseBodyError,
@@ -123,7 +123,7 @@ async function sendTokenRequest(request: Request): Promise<OAuth2Tokens> {
 	try {
 		response = await fetch(request);
 	} catch (e) {
-		throw new ArcticFetchError(e);
+		throw new AntarcticError(e);
 	}
 
 	// Withings returns a 200 even for error responses.

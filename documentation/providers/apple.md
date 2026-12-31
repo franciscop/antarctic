@@ -9,9 +9,9 @@ Also see the [OAuth 2.0](/low-level-api#without-pkce) guide.
 The PKCS#8 private key is an instance of `Uint8Array`.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const apple = new arctic.Apple(clientId, teamId, keyId, pkcs8PrivateKey, redirectURI);
+const apple = new antarctic.Apple(clientId, teamId, keyId, pkcs8PrivateKey, redirectURI);
 ```
 
 Here is an example to extract the PKCS#8 key from the PEM certificate.
@@ -33,12 +33,38 @@ for (let i = 0; i < binary.length; i++) {
 }
 ```
 
+### Sign in with the high-level API
+
+Apple sends the callback as a cross-site `POST` with the values in the form body. Accept `POST` in your callback route, pass the form to `getUser()`, and set the cookie with `SameSite=None` and `Secure` so the browser includes it:
+
+```ts
+import * as auth from "antarctic";
+
+const apple = new auth.Apple({ clientId, teamId, keyId, pkcs8PrivateKey, redirectURI });
+
+// GET /login
+const { url, state, payload } = await apple.getAuthorizationURL();
+setCookie("oauth", JSON.stringify({ state, payload }), {
+	secure: true,
+	sameSite: "none",
+	path: "/",
+	httpOnly: true,
+	maxAge: 60 * 10
+});
+return Response.redirect(url);
+
+// POST /callback
+const user = await apple.getUser(await request.formData(), JSON.parse(getCookie("oauth")));
+```
+
+If your framework already parses the body, such as `req.body` in Express, pass that object instead. If it checks the origin of form submissions, exempt this route.
+
 ### Create authorization URL
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
+const state = antarctic.generateState();
 const scopes = ["name", "email"];
 const url = apple.createAuthorizationURL(state, scopes);
 ```
@@ -66,23 +92,23 @@ Since this is a cross-origin form request, make sure to relax your CSRF protecti
 
 ### Validate authorization code
 
-`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`ArcticFetchError`](/reference#arcticfetcherror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). The ID token will always be returned regardless of the scope. The access token and refresh token have no uses.
+`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`AntarcticError`](/reference#antarcticerror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror). The ID token will always be returned regardless of the scope. The access token and refresh token have no uses.
 
 Antarctic provides [`decodeIdToken()`](/reference#decodeidtoken) for decoding the ID token's payload.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await apple.validateAuthorizationCode(code);
 	const idToken = tokens.idToken();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 		const code = e.code;
 		// ...
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 		const cause = e.cause;
 		// ...

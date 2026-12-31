@@ -21,20 +21,20 @@ There you have to:
 The `baseURL` parameter is the full URL of your Synology NAS that you have configured in the SSO Server.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 const baseURL = "https://my_synology_nas.local:5001";
 const baseURL = "https://sso.nas.example.com";
-const synology = new arctic.Synology(baseURL, applicationId, applicationSecret, redirectURI);
+const synology = new antarctic.Synology(baseURL, applicationId, applicationSecret, redirectURI);
 ```
 
 ### Create authorization URL
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
-const state = arctic.generateState();
-const codeVerifier = arctic.generateCodeVerifier();
+const state = antarctic.generateState();
+const codeVerifier = antarctic.generateCodeVerifier();
 const scopes = ["email", "groups", "openid"];
 const url = await synology.createAuthorizationURL(state, codeVerifier, scopes);
 ```
@@ -43,24 +43,24 @@ const url = await synology.createAuthorizationURL(state, codeVerifier, scopes);
 
 ### Validate authorization code
 
-`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`ArcticFetchError`](/reference#arcticfetcherror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror).
+`validateAuthorizationCode()` will either return an [`OAuth2Tokens`](/reference#oauth2tokens), or throw one of [`OAuth2RequestError`](/reference#oauth2requesterror), [`AntarcticError`](/reference#antarcticerror), [`UnexpectedResponseError`](/reference#unexpectedresponseerror), or [`UnexpectedErrorResponseBodyError`](/reference#unexpectederrorresponsebodyerror).
 
 Synology returns an access token and the access token expiration.
 
 ```ts
-import * as arctic from "antarctic";
+import * as antarctic from "antarctic";
 
 try {
 	const tokens = await synology.validateAuthorizationCode(code, codeVerifier);
 	const accessToken = tokens.accessToken();
 	const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
 } catch (e) {
-	if (e instanceof arctic.OAuth2RequestError) {
+	if (e instanceof antarctic.OAuth2RequestError) {
 		// Invalid authorization code, credentials, or redirect URI
 		const code = e.code;
 		// ...
 	}
-	if (e instanceof arctic.ArcticFetchError) {
+	if (e instanceof antarctic.AntarcticError) {
 		// Failed to call `fetch()`
 		const cause = e.cause;
 		// ...

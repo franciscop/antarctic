@@ -1,5 +1,5 @@
 import {
-	ArcticFetchError,
+	AntarcticError,
 	createOAuth2Request,
 	createOAuth2RequestError,
 	encodeBasicCredentials,
@@ -150,7 +150,7 @@ async function sendTokenRequest(request: Request): Promise<OAuth2Tokens> {
 	try {
 		response = await fetch(request);
 	} catch (e) {
-		throw new ArcticFetchError(e);
+		throw new AntarcticError(e);
 	}
 
 	if (response.status !== 200) {

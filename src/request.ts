@@ -20,7 +20,7 @@ export function createOAuth2Request(endpoint: string, body: URLSearchParams): Re
 	request.headers.set("Content-Type", "application/x-www-form-urlencoded");
 	request.headers.set("Accept", "application/json");
 	// Required by GitHub, and probably by others as well
-	request.headers.set("User-Agent", "arctic");
+	request.headers.set("User-Agent", "antarctic");
 	// Required by Reddit
 	request.headers.set("Content-Length", bodyBytes.byteLength.toString());
 	return request;
@@ -36,7 +36,7 @@ export async function sendTokenRequest(request: Request): Promise<OAuth2Tokens> 
 	try {
 		response = await fetch(request);
 	} catch (e) {
-		throw new ArcticFetchError(e);
+		throw new AntarcticError(e);
 	}
 
 	if (response.status === 400 || response.status === 401) {
@@ -83,7 +83,7 @@ export async function sendTokenRevocationRequest(request: Request): Promise<void
 	try {
 		response = await fetch(request);
 	} catch (e) {
-		throw new ArcticFetchError(e);
+		throw new AntarcticError(e);
 	}
 
 	if (response.status === 400 || response.status === 401) {
@@ -150,9 +150,9 @@ export function createOAuth2RequestError(result: object): OAuth2RequestError {
 	return error;
 }
 
-export class ArcticFetchError extends OAuthError {
+export class AntarcticError extends OAuthError {
 	static {
-		this.prototype.name = "ArcticFetchError";
+		this.prototype.name = "AntarcticError";
 	}
 
 	constructor(cause: unknown) {
